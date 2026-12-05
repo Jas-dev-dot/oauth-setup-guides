@@ -10,10 +10,10 @@ A developer building an AI agent types an app's name and gets a guide to creatin
 |---|---|---|
 | Linear, Notion | 1 of 5 | Self-serve: no review at all |
 | GitHub | 2 of 5 | No review, but each customer's org owner must approve the app. Set up for real end to end (see below) |
-| HubSpot, Slack, Zoom | 4 of 5 | Marketplace review, with prerequisites such as a minimum number of installs |
+| HubSpot, Slack, Zoom | 4 of 5 | Marketplace review before outside users can connect (Slack also needs 10 active workspaces before you can apply) |
 | Gmail | 5 of 5 | Restricted scopes need Google's verification plus a yearly third-party security assessment |
 
-Any other app (try Airtable, Figma, or something obscure) is researched live in one to five minutes.
+Any app without a guide is researched live in one to five minutes. Try Asana: it isn't in the library yet, and its official pages are pre-listed, so it's quick.
 
 ## Key decisions
 
@@ -36,7 +36,7 @@ Any other app (try Airtable, Figma, or something obscure) is researched live in 
 - **Automatic checks on every guide, without an account:**
   - Google answers a made-up app ID with "invalid_client: The OAuth client was not found", which confirms the endpoint.
   - Airtable refuses server requests (HTTP 403), so it is recorded as "could not be judged" rather than passed.
-  - Zoom's cited rate-limits page returns 404, so the Zoom guide is flagged as possibly out of date and queued for re-research.
+  - Zoom's cited rate-limits page returned 404, so the Zoom guide was flagged as possibly out of date and queued for re-research.
 - **Change detection:** we changed a guide to claim a 5-day review and ran the check. It flagged the claim and quoted it. Early false alarms on Google's help pages were fixed by ignoring IDs, dates and formatting.
 - **Could not verify:** any provider review or approval (none was submitted). Review times are the providers' official ceilings, not observed averages. Each guide lists its own open questions under "Not yet confirmed".
 
