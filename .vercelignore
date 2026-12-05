@@ -1,0 +1,10 @@
+# Never upload secrets: keys go in Vercel's environment variables instead.
+.env
+.env.*
+node_modules
+data/cache
+data/freshness
+data/reports
+data/reports-download
+data/edits
+data/edits-archive

@@ -1,0 +1,11 @@
+node_modules/
+.env
+data/cache/
+
+.vercel
+.env*
+data/freshness/
+data/reports
+data/reports-download
+data/edits
+data/edits-archive

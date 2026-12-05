@@ -1,0 +1,527 @@
+{
+  "app": {
+    "name": "Linear",
+    "website": "https://linear.app",
+    "category": "project management",
+    "composio_toolkit": "linear",
+    "composio_managed_oauth": "yes",
+    "oauth_supported": true
+  },
+  "use_case": "AI agent that reads and writes Linear issues, projects, comments on behalf of users or as an app actor (agent/service account) in a workspace",
+  "verdict": {
+    "difficulty": 1,
+    "difficulty_label": "Self-serve",
+    "difficulty_reason": "No mandatory review or verification; create OAuth app in Linear settings, add redirect URI, configure scopes, and start using immediately. Integration directory listing is optional for distribution.",
+    "time_to_first_connection": "~15 min",
+    "time_to_production": "Immediate (no review required)",
+    "hands_on_effort": "Low — create OAuth app, copy client ID/secret, add redirect URI, configure scopes in Composio",
+    "biggest_blocker": "Admin permission required in target workspace to install app with actor=app",
+    "advice": "Create a dedicated workspace for the OAuth app so all admins can manage it. Use actor=app with scopes like app:assignable and app:mentionable for agent use cases. No review needed — production-ready on registration.",
+    "confidence": "low"
+  },
+  "alternatives": [
+    {
+      "path": "Personal API key (lin_api_...)",
+      "difficulty": 1,
+      "note": "Each user creates a personal API key in Settings > Security & access > Personal API keys. No OAuth flow, but per-user setup and no app identity."
+    },
+    {
+      "path": "Client credentials grant (app actor only)",
+      "difficulty": 1,
+      "note": "Service-to-service auth without user consent. 30-day access tokens, no refresh tokens. Suitable for CI/scheduled automation only."
+    },
+    {
+      "path": "Composio-managed OAuth",
+      "difficulty": 1,
+      "note": "Use Composio's pre-registered Linear app. Faster setup but consent screen shows Composio's name, not yours."
+    }
+  ],
+  "need_own_app": {
+    "summary": "Recommended for production agents so the consent screen shows your app name/icon, you control scopes, and you can list in Linear's Integration Directory.",
+    "reasons": [
+      "Consent screen shows your brand, not Composio's",
+      "Full control over requested scopes (read, write, issues:create, comments:create, app:assignable, app:mentionable, etc.)",
+      "Required for Integration Directory submission (formal companies only)",
+      "Webhook configuration (Agent session events) tied to your app",
+      "Admin access shared across workspace admins via dedicated workspace"
+    ]
+  },
+  "stages": [
+    {
+      "id": "register",
+      "name": "Register OAuth application",
+      "unlocks": "Client ID and Client Secret; ability to start OAuth flows",
+      "restrictions": [
+        "Must be workspace admin to create",
+        "Redirect URI must be pre-registered"
+      ],
+      "time": "~5 min"
+    },
+    {
+      "id": "configure",
+      "name": "Configure scopes & redirect URI",
+      "unlocks": "Consent screen with your chosen permissions; Composio can complete the flow",
+      "restrictions": [
+        "Scopes determine what the agent can do; admin scope not compatible with actor=app"
+      ],
+      "time": "~5 min"
+    },
+    {
+      "id": "connect",
+      "name": "Connect first account (dev/test)",
+      "unlocks": "Access token + refresh token for API calls",
+      "restrictions": [
+        "User must be admin in target workspace for actor=app install"
+      ],
+      "time": "~5 min"
+    },
+    {
+      "id": "production",
+      "name": "Production use",
+      "unlocks": "Unrestricted use across workspaces; no review gate",
+      "restrictions": [
+        "Workspace admins can revoke or change team access at any time"
+      ],
+      "time": "Immediate"
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Linear workspace (preferably dedicated for the OAuth app)",
+      "stage": "register",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/oauth-2-0-authentication",
+          "date": "2026-12-05",
+          "note": "Note: \"It is highly recommended you create a workspace for the purpose of managing the OAuth2 Application, as each admin user will have access.\""
+        }
+      ]
+    },
+    {
+      "item": "Admin access to the workspace where the app is created",
+      "stage": "register",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/oauth-2-0-authentication",
+          "date": "2026-12-05",
+          "note": "OAuth2 Application creation is in Settings > API > Applications, which requires admin access."
+        }
+      ]
+    },
+    {
+      "item": "Redirect URI: https://backend.composio.dev/api/v1/auth-apps/add",
+      "stage": "configure",
+      "owner": "agent",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/linear",
+          "date": "2026-12-05",
+          "note": "Step 3: In Callback URLs, enter https://backend.composio.dev/api/v1/auth-apps/add. It must exactly match the oauth_redirect_uri field in your Composio auth config."
+        }
+      ]
+    },
+    {
+      "item": "Client ID and Client Secret from Linear",
+      "stage": "configure",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/oauth-2-0-authentication",
+          "date": "2026-12-05",
+          "note": "Create a new OAuth2 Application and configure the redirect callback URLs to your application."
+        }
+      ]
+    },
+    {
+      "item": "Scopes selection (read, write, issues:create, comments:create, app:assignable, app:mentionable, etc.)",
+      "stage": "configure",
+      "owner": "agent",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/oauth-2-0-authentication",
+          "date": "2026-12-05",
+          "note": "Scope table with read, write, issues:create, comments:create, admin, oauth:create, customer:read/write, initiative:read/write, customView:read, app:mentionable, app:assignable."
+        },
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/agents",
+          "date": "2026-12-05",
+          "note": "Agent-specific scopes: app:assignable, app:mentionable, customer:read/write, initiative:read/write. Admin scope not compatible with actor=app."
+        }
+      ]
+    },
+    {
+      "item": "actor=app parameter for agent/service account installs",
+      "stage": "connect",
+      "owner": "agent",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/oauth-actor-authorization",
+          "date": "2026-12-05",
+          "note": "Add actor=app parameter to OAuth authorization URL to install app in workspace rather than authenticate as user."
+        },
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/agents",
+          "date": "2026-12-05",
+          "note": "To install your agent into a Linear workspace in the OAuth authorization url add the actor=app parameter to switch to an app installation rather than requesting authentication as the installing user."
+        }
+      ]
+    },
+    {
+      "item": "Admin permission in target workspace for actor=app installation",
+      "stage": "connect",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/agents",
+          "date": "2026-12-05",
+          "note": "Because this will be installed with a workspace scope admin permissions are required to complete the installation."
+        }
+      ]
+    },
+    {
+      "item": "Composio auth config with 'Use your own developer authentication'",
+      "stage": "connect",
+      "owner": "agent",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/linear",
+          "date": "2026-12-05",
+          "note": "Create auth config: select OAuth2, choose 'Use your own developer authentication', paste Client ID and Client Secret, adjust scopes, click Create Linear Auth Config."
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "stage": "register",
+      "owner": "human",
+      "title": "Create Linear OAuth2 Application",
+      "time": "~5 min",
+      "instruction": "1. Sign in to Linear and open your workspace's API settings: https://linear.app/settings/api\n2. Click 'New OAuth application'\n3. Give it a name (this appears on the consent screen)\n4. Optionally add icon and description\n5. Create the application",
+      "done_when": "Application page opens showing Client ID and Client Secret",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/linear",
+          "date": "2026-12-05",
+          "note": "Create the Linear app: Sign in to Linear and open your workspace's API settings. Create a new OAuth application and give it a name."
+        }
+      ]
+    },
+    {
+      "stage": "configure",
+      "owner": "agent",
+      "title": "Add Composio redirect URI",
+      "time": "~1 min",
+      "instruction": "In the OAuth application settings, under 'Callback URLs', add exactly: https://backend.composio.dev/api/v1/auth-apps/add\nSave the application.",
+      "done_when": "Redirect URI appears in the Callback URLs list",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/linear",
+          "date": "2026-12-05",
+          "note": "In Callback URLs, enter https://backend.composio.dev/api/v1/auth-apps/add. It must exactly match the oauth_redirect_uri field in your Composio auth config."
+        }
+      ]
+    },
+    {
+      "stage": "configure",
+      "owner": "agent",
+      "title": "Select scopes for your agent",
+      "time": "~2 min",
+      "instruction": "Choose scopes based on agent needs:\n- Minimum: read, write\n- Issue creation: add issues:create\n- Comments only: read, comments:create (no write)\n- Agent mention/assign: add app:mentionable, app:assignable\n- Customer/initiative access: add customer:read/write, initiative:read/write\n- Admin: add admin (NOT compatible with actor=app)\nNote: Scope list is sent in the OAuth authorize URL, not stored in the app config.",
+      "done_when": "Scope list decided and ready for Composio auth config",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/oauth-2-0-authentication",
+          "date": "2026-12-05",
+          "note": "Scope table with all available scopes and descriptions."
+        },
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/agents",
+          "date": "2026-12-05",
+          "note": "Agent scopes: app:assignable, app:mentionable, customer:read/write, initiative:read/write. Admin scope not compatible with actor=app."
+        }
+      ]
+    },
+    {
+      "stage": "configure",
+      "owner": "agent",
+      "title": "Create Composio auth config with your credentials",
+      "time": "~3 min",
+      "instruction": "At dashboard.composio.dev, make sure you are in Platform, not \"For You\" (use Switch at the top left), and open your project.\n1. Auth Configs > Create Auth Config > Linear\n2. Auth type: OAuth2\n3. Choose \"Your Own Credentials\"\n4. Paste Client ID and Client Secret from Linear\n5. Adjust Scopes field (default: read,write,issues:create,comments:create)\n6. Click 'Create Linear Auth Config'",
+      "done_when": "Auth config created and shows in Composio dashboard",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/linear",
+          "date": "2026-12-05",
+          "note": "Create the auth config in Composio: Set authentication type to OAuth2 and choose 'Use your own developer authentication'. Paste the Client ID and Client Secret, adjust the scopes if needed, then click 'Create Linear Auth Config'."
+        }
+      ]
+    },
+    {
+      "stage": "connect",
+      "owner": "human",
+      "title": "Connect first account (dev workspace)",
+      "time": "~5 min",
+      "instruction": "1. In Composio auth config, click 'Connect Account'\n2. Linear consent screen opens — authorize the app\n3. For agent installs: ensure you're an admin in the target workspace and the URL includes actor=app\n4. Confirm account shows as 'Active' in Composio",
+      "done_when": "Composio shows 'Active' connection; access_token and refresh_token stored",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/linear",
+          "date": "2026-12-05",
+          "note": "Click 'Connect Account', click 'Authorize' on Linear's consent screen, and confirm the account shows as 'Active'."
+        },
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/agents",
+          "date": "2026-12-05",
+          "note": "Admin permissions are required to complete the installation with actor=app."
+        }
+      ]
+    },
+    {
+      "stage": "production",
+      "owner": "agent",
+      "title": "Use in production — no review needed",
+      "time": "Immediate",
+      "instruction": "Your OAuth app is production-ready. Users in any workspace can install it via the OAuth flow. Workspace admins control team access and can revoke anytime. Optionally submit to Linear Integration Directory for discoverability (formal companies only).",
+      "done_when": "Agent successfully makes API calls on behalf of users or as app actor",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://linear.app/developers/oauth-2-0-authentication",
+          "date": "2026-12-05",
+          "note": "No mention of app review or verification gates. OAuth apps work immediately after creation."
+        },
+        {
+          "label": "documented",
+          "url": "https://linear.app/docs/integration-directory",
+          "date": "2026-12-05",
+          "note": "Integration Directory submission is optional: 'We'll accept integrations that we think are useful to the community and are built by formal companies.'"
+        }
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "read",
+      "purpose": "Default read access to user's account (issues, projects, teams, etc.)",
+      "review_risk": "low",
+      "note": "Always included; cannot be removed"
+    },
+    {
+      "scope": "write",
+      "purpose": "General write access (create/update issues, projects, etc.)",
+      "review_risk": "low",
+      "note": "Broad write scope; use targeted scopes when possible"
+    },
+    {
+      "scope": "issues:create",
+      "purpose": "Create and update issues, attachments, subscriptions, upload files",
+      "review_risk": "low",
+      "note": "Targeted alternative to write for issue creation"
+    },
+    {
+      "scope": "comments:create",
+      "purpose": "Create comments and upload files/images; cannot edit comments",
+      "review_risk": "low",
+      "note": "Use for comment-only integrations"
+    },
+    {
+      "scope": "timeSchedule:write",
+      "purpose": "Create and modify time schedules",
+      "review_risk": "low",
+      "note": ""
+    },
+    {
+      "scope": "admin",
+      "purpose": "Admin-level endpoints (user actor only)",
+      "review_risk": "high",
+      "note": "NOT compatible with actor=app; requires user actor"
+    },
+    {
+      "scope": "oauth:create",
+      "purpose": "Create OAuth applications",
+      "review_risk": "high",
+      "note": "Sensitive; rarely needed for agents"
+    },
+    {
+      "scope": "customer:read",
+      "purpose": "Read customer data (app actor only)",
+      "review_risk": "low",
+      "note": "Agent-specific scope"
+    },
+    {
+      "scope": "customer:write",
+      "purpose": "Read and write customer data (app actor only)",
+      "review_risk": "medium",
+      "note": "Agent-specific scope"
+    },
+    {
+      "scope": "initiative:read",
+      "purpose": "Read initiative data (app actor only)",
+      "review_risk": "low",
+      "note": "Agent-specific scope"
+    },
+    {
+      "scope": "initiative:write",
+      "purpose": "Read and write initiative data (app actor only)",
+      "review_risk": "medium",
+      "note": "Agent-specific scope"
+    },
+    {
+      "scope": "customView:read",
+      "purpose": "Read workspace-wide shared views (app actor only)",
+      "review_risk": "low",
+      "note": "Agent-specific scope"
+    },
+    {
+      "scope": "app:mentionable",
+      "purpose": "Allow users to @mention the agent in issues, docs, comments",
+      "review_risk": "low",
+      "note": "Required for agent mention interactions"
+    },
+    {
+      "scope": "app:assignable",
+      "purpose": "Allow users to delegate issues to the agent (sets delegate, not assignee)",
+      "review_risk": "low",
+      "note": "Required for agent assignment/delegation"
+    }
+  ],
+  "blockers": [
+    {
+      "symptom": "OAuth consent screen shows 'Composio' instead of your app name",
+      "cause": "Using Composio-managed OAuth instead of your own credentials",
+      "fix": "Create your own Linear OAuth app and configure Composio auth config with 'Use your own developer authentication'",
+      "owner": "human"
+    },
+    {
+      "symptom": "Installation fails with 'admin permissions required'",
+      "cause": "Using actor=app but the installing user is not a workspace admin",
+      "fix": "Ensure the user completing the OAuth flow is a workspace admin in the target workspace",
+      "owner": "human"
+    },
+    {
+      "symptom": "Cannot request admin scope with actor=app",
+      "cause": "Linear explicitly prohibits admin scope with app actor",
+      "fix": "Use user actor (default) if admin scope is needed, or restructure to avoid admin endpoints",
+      "owner": "agent"
+    },
+    {
+      "symptom": "Refresh token expired (30 days)",
+      "cause": "Refresh tokens expire 30 days after issuance; API calls don't extend lifetime",
+      "fix": "Implement proactive refresh before expiry; handle 401 by refreshing; if refresh token expired, re-run OAuth flow",
+      "owner": "agent"
+    },
+    {
+      "symptom": "Scope update doesn't take effect",
+      "cause": "For authorization-code installs, must use update_scopes_on_existing_token=true and request full scope set",
+      "fix": "Re-run OAuth flow with update_scopes_on_existing_token=true and all desired scopes (old + new)",
+      "owner": "agent"
+    },
+    {
+      "symptom": "Webhook events not received",
+      "cause": "Agent session events not enabled in OAuth app settings",
+      "fix": "In Linear app settings, enable webhooks and select 'Agent session events' category",
+      "owner": "human"
+    }
+  ],
+  "rejection_reasons": [
+    "Not a formal company (hobbyist/personal projects generally not accepted)",
+    "Low-effort or 'vibe coded' applications",
+    "Insufficient utility to the Linear community",
+    "Missing required assets (icons, showcase images)",
+    "Misleading permissions or scope requests"
+  ],
+  "agent_builder_notes": [
+    "Linear has native MCP server at https://mcp.linear.app/mcp for direct agent integration",
+    "Agents installed via actor=app don't count as billable users",
+    "Agent sessions are created automatically on mention or delegation; emit 'thought' activity within 10s",
+    "Use promptContext field to get formatted session context (issue details, comments, guidance)",
+    "Workspace admins can change team access or revoke anytime; subscribe to Permission changes webhook",
+    "Agents can't be project members or project leads even with app:assignable",
+    "createAsUser and displayIconUrl in mutations let you attribute actions to a virtual user"
+  ],
+  "composio": {
+    "redirect_uri": "https://backend.composio.dev/api/v1/auth-apps/add",
+    "notes": "Composio offers managed OAuth for Linear (Composio-managed OAuth available: Yes). For production agents, use 'Use your own developer authentication' in Composio auth config so the consent screen shows your app name/icon and you control scopes. Default scopes in Composio: read, write, issues:create, comments:create. Adjust as needed. API key auth also supported (lin_api_... keys)."
+  },
+  "sources": [
+    {
+      "title": "Linear OAuth 2.0 Authentication",
+      "url": "https://linear.app/developers/oauth-2-0-authentication",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Linear OAuth Actor Authorization",
+      "url": "https://linear.app/developers/oauth-actor-authorization",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Linear Agents Guide",
+      "url": "https://linear.app/developers/agents",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Linear Integration Directory",
+      "url": "https://linear.app/docs/integration-directory",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Composio Linear Toolkit",
+      "url": "https://docs.composio.dev/toolkits/linear",
+      "read": "2026-12-05"
+    }
+  ],
+  "tested": [
+    {
+      "action": "Opened the OAuth sign-in endpoint linear.app/oauth/authorize with a made-up app ID",
+      "result": "HTTP 200; served a page at linear.app/oauth/authorize. It checks the app ID in the browser, so the made-up ID could not be judged here.",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the developer console page linear.app/settings/api",
+      "result": "HTTP 200; the page loads (linear.app/settings/api)",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Read Composio's toolkit page docs.composio.dev/toolkits/linear",
+      "result": "Auth schemes: OAUTH2, API_KEY; Composio-managed: OAUTH2; it lists the redirect URI https://backend.composio.dev/api/v1/auth-apps/add.",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the 5 cited sources",
+      "result": "5 of 5 load",
+      "date": "2026-12-05"
+    }
+  ],
+  "unverified": [
+    {
+      "claim": "No rate limits differ for unreviewed apps",
+      "how_to_confirm": "Check Linear API docs or developer settings for rate limit tiers"
+    },
+    {
+      "claim": "Integration directory review timeline",
+      "how_to_confirm": "Contact integrations@linear.app or check Slack #api channel for current review times"
+    }
+  ],
+  "last_verified": "2026-12-05",
+  "verified_by": "live agent research with nvidia/nemotron-3-ultra-550b-a55b:free (docs only, no setup actions)"
+}

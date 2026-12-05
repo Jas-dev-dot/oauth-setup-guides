@@ -1,0 +1,359 @@
+{
+  "app": {
+    "name": "Notion",
+    "website": "https://www.notion.com",
+    "category": "notes",
+    "composio_toolkit": "notion",
+    "composio_managed_oauth": "yes",
+    "oauth_supported": true
+  },
+  "use_case": "AI agent where end-users connect their Notion workspace via OAuth to read/write pages and databases",
+  "verdict": {
+    "difficulty": 1,
+    "difficulty_label": "Self-serve",
+    "difficulty_reason": "OAuth integration can be created and used immediately in any workspace (public integration) or selected workspaces (scoped integration) without Notion review. Marketplace listing is optional and only needed for discoverability.",
+    "time_to_first_connection": "~30 minutes",
+    "time_to_production": "Immediate (no review required for OAuth use); Marketplace listing adds 5-10 business days if desired",
+    "hands_on_effort": "Low — create integration, add redirect URI, copy credentials, configure in Composio",
+    "biggest_blocker": "None for basic OAuth use; Marketplace review only if you want public discoverability",
+    "advice": "Create a public OAuth integration in Notion's Developer portal, add Composio's redirect URI, and use your own credentials in Composio for branded consent screen. Marketplace listing is optional.",
+    "confidence": "low"
+  },
+  "alternatives": [
+    {
+      "path": "Scoped OAuth integration (selected workspaces only)",
+      "difficulty": 1,
+      "note": "Choose 'Or select 1 or more workspaces' at creation; cannot be listed on Marketplace. Use for internal tools."
+    },
+    {
+      "path": "Internal integration + API key (single workspace, no OAuth)",
+      "difficulty": 1,
+      "note": "Use Composio's API_KEY auth type with an internal integration secret (ntn_...). No redirect flow, but only works for your own workspace."
+    },
+    {
+      "path": "Composio-managed OAuth (no custom app)",
+      "difficulty": 1,
+      "note": "Use Composio's pre-configured Notion app. Faster to start, but consent screen shows 'Composio' not your brand."
+    }
+  ],
+  "need_own_app": {
+    "summary": "Recommended for production agents to own the consent screen brand and isolate user tokens.",
+    "reasons": [
+      "Consent screen shows your app name/logo instead of 'Composio'",
+      "User tokens are isolated to your integration (avoids token conflicts when users connect multiple apps)",
+      "Full control over capabilities requested",
+      "Required for Notion webhook verification with your own credentials"
+    ]
+  },
+  "stages": [
+    {
+      "id": "create_integration",
+      "name": "Create Notion OAuth integration",
+      "unlocks": "Client ID, Client Secret, authorization URL",
+      "restrictions": [
+        "Installation scope (Any workspace vs selected) is immutable after creation"
+      ],
+      "time": "~10 minutes"
+    },
+    {
+      "id": "composio_config",
+      "name": "Configure Composio auth config with own credentials",
+      "unlocks": "Users can connect Notion via your branded OAuth flow",
+      "restrictions": [],
+      "time": "~10 minutes"
+    },
+    {
+      "id": "first_user_connection",
+      "name": "First user completes OAuth + page picker",
+      "unlocks": "Access token scoped to user-selected pages/databases",
+      "restrictions": [
+        "Each user must individually authorize and pick pages"
+      ],
+      "time": "~1-2 minutes per user"
+    },
+    {
+      "id": "marketplace_optional",
+      "name": "Submit for Marketplace listing (optional)",
+      "unlocks": "Discoverability in Notion Marketplace",
+      "restrictions": [
+        "Requires public integration (Any workspace)",
+        "5-10 business day review",
+        "Separate listing metadata (images, description)"
+      ],
+      "time": "5-10 business days"
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Notion account with workspace ownership (to create integration)",
+      "stage": "create_integration",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+          "date": "2026-12-05",
+          "note": "Developer portal requires workspace owner to create connection"
+        }
+      ]
+    },
+    {
+      "item": "Redirect URI: https://backend.composio.dev/api/v1/auth-apps/add",
+      "stage": "create_integration",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/notion",
+          "date": "2026-12-05",
+          "note": "Composio docs specify exact redirect URI for Notion OAuth"
+        }
+      ]
+    },
+    {
+      "item": "OAuth integration type set to 'Public' (Any workspace) for multi-user agent",
+      "stage": "create_integration",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/notion",
+          "date": "2026-12-05",
+          "note": "Composio requires public integration for OAuth flow"
+        }
+      ]
+    },
+    {
+      "item": "Capabilities selection (Read content, Update content, Insert content, Read user info, etc.)",
+      "stage": "create_integration",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/notion",
+          "date": "2026-12-05",
+          "note": "Notion uses capabilities instead of OAuth scopes; select only what's needed"
+        }
+      ]
+    },
+    {
+      "item": "Client ID and Client Secret from Notion Configuration tab",
+      "stage": "create_integration",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.notion.com/guides/authorization/overview",
+          "date": "2026-12-05",
+          "note": "Credentials available in Configuration tab after creation"
+        }
+      ]
+    },
+    {
+      "item": "Composio auth config with OAuth2 + 'Use your own developer authentication'",
+      "stage": "composio_config",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/notion",
+          "date": "2026-12-05",
+          "note": "Step-by-step Composio auth config creation with custom credentials"
+        }
+      ]
+    },
+    {
+      "item": "User authorizes via Notion OAuth page picker",
+      "stage": "first_user_connection",
+      "owner": "wait",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.notion.com/guides/authorization/overview",
+          "date": "2026-12-05",
+          "note": "User selects pages/databases to share during OAuth flow"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "stage": "create_integration",
+      "owner": "human",
+      "title": "Create OAuth integration in Notion Developer portal",
+      "time": "~10 min",
+      "instruction": "1. Go to https://www.notion.so/profile/integrations\n2. Click 'New integration'\n3. Name it (e.g., 'MyAgent Notion Integration')\n4. Select associated workspace\n5. Set type to 'Public' (required for Composio OAuth)\n6. Under 'OAuth domains & URIs', add redirect URI: https://backend.composio.dev/api/v1/auth-apps/add (exact match, HTTPS, no trailing slash)\n7. Under 'Capabilities', select needed permissions: Read content, Update content, Insert content, Read user information (add others as needed)\n8. Save and copy Client ID and Client Secret from Configuration tab",
+      "done_when": "Client ID and Client Secret copied; redirect URI saved",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/notion",
+          "date": "2026-12-05",
+          "note": "Exact steps for creating Notion integration for Composio"
+        },
+        {
+          "label": "documented",
+          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+          "date": "2026-12-05",
+          "note": "Public integration creation flow"
+        }
+      ]
+    },
+    {
+      "stage": "composio_config",
+      "owner": "human",
+      "title": "Create Notion auth config in Composio with custom credentials",
+      "time": "~10 min",
+      "instruction": "At dashboard.composio.dev, make sure you are in Platform, not \"For You\" (use Switch at the top left), and open your project.\n1. Auth Configs → Create Auth Config\n2. Search and select 'Notion'\n3. Set authentication type to 'OAuth2'\n4. Choose \"Your Own Credentials\"\n5. Paste Client ID and Client Secret from Notion\n6. Leave scopes empty (Notion uses capabilities, not scopes)\n7. Click 'Create Notion Auth Config'\n8. Click 'Connect Account' to test — complete Notion OAuth and page picker",
+      "done_when": "Auth config shows 'Active' after test connection",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/notion",
+          "date": "2026-12-05",
+          "note": "Composio custom auth config steps for Notion"
+        }
+      ]
+    },
+    {
+      "stage": "first_user_connection",
+      "owner": "wait",
+      "title": "End-user connects Notion via your agent",
+      "time": "~1-2 min per user",
+      "instruction": "User clicks 'Connect Notion' in your agent → redirected to Notion authorization URL → sees your app name/logo → selects pages/databases to share → clicks 'Allow access' → redirected back to your agent with token stored",
+      "done_when": "User's Notion account shows as connected in your agent; access token works for API calls",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.notion.com/guides/authorization/overview",
+          "date": "2026-12-05",
+          "note": "OAuth authorization flow with page picker"
+        }
+      ]
+    },
+    {
+      "stage": "marketplace_optional",
+      "owner": "human",
+      "title": "Submit for Marketplace listing (optional, for discoverability)",
+      "time": "5-10 business days review",
+      "instruction": "1. Go to Marketplace listing dashboard → Listings → Connections → Publish a connection\n2. Fill listing details (name, description, category, images, logo)\n3. Associate with your public connection\n4. Submit for review\n5. Track status in Listings > Connections page",
+      "done_when": "Listing approved and visible in Notion Marketplace",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+          "date": "2026-12-05",
+          "note": "Marketplace submission process and 5-10 business day timeline"
+        }
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "Notion uses capabilities, not OAuth scopes",
+      "purpose": "Access controlled by capabilities chosen at integration creation + user page selection at authorization",
+      "review_risk": "low",
+      "note": "No scope strings to pass; capabilities are set in Developer portal (Read content, Update content, Insert content, Read user info, etc.). User grants access to specific pages via page picker."
+    }
+  ],
+  "blockers": [
+    {
+      "symptom": "Redirect URI mismatch error during OAuth",
+      "cause": "Redirect URI in Notion integration doesn't exactly match https://backend.composio.dev/api/v1/auth-apps/add",
+      "fix": "Copy the URI exactly: HTTPS, no trailing slash, no fragments, no wildcards",
+      "owner": "human"
+    },
+    {
+      "symptom": "User can't see pages in picker",
+      "cause": "User doesn't have 'Full access' to those pages in Notion",
+      "fix": "User must have Full access to pages/databases to share them with integration",
+      "owner": "human"
+    },
+    {
+      "symptom": "Token works for some pages but not others",
+      "cause": "Integration not granted access to those pages",
+      "fix": "User must re-authorize and select additional pages, or add pages via Notion Settings → Connections",
+      "owner": "human"
+    },
+    {
+      "symptom": "Marketplace submission rejected",
+      "cause": "Brand/trademark issues, quality concerns, or baseline criteria not met",
+      "fix": "Review Notion's feedback, update listing/integration, resubmit",
+      "owner": "human"
+    }
+  ],
+  "rejection_reasons": [
+    "Brand or trademark policy violations",
+    "Listing quality concerns (incomplete metadata, poor images)",
+    "Integration doesn't meet baseline functionality criteria",
+    "Misleading description or capabilities"
+  ],
+  "agent_builder_notes": [
+    "Notion attributes API actions to the integration (bot), not the end-user — your integration name/logo appears in page history",
+    "Each user must individually complete OAuth; tokens are per-user, not per-workspace",
+    "No granular OAuth scopes — access is controlled by capabilities + user-selected pages",
+    "Webhooks require verification token flow: Notion sends token to your endpoint, you paste it back in Notion settings",
+    "Public integrations act on behalf of the authorizing user (user-scoped tokens), not as a bot"
+  ],
+  "composio": {
+    "redirect_uri": "https://backend.composio.dev/api/v1/auth-apps/add",
+    "notes": "Composio-managed OAuth available (shows 'Composio' on consent screen). For custom credentials: create public OAuth integration in Notion, add this exact redirect URI, select capabilities, then create Composio auth config with OAuth2 + 'Use your own developer authentication'. Leave scopes empty."
+  },
+  "sources": [
+    {
+      "title": "Notion API authorization overview",
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Create a public Notion integration",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Create a Notion OAuth integration for selected workspaces",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "List your connection on the Notion Marketplace",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Composio Notion toolkit docs",
+      "url": "https://docs.composio.dev/toolkits/notion",
+      "read": "2026-12-05"
+    }
+  ],
+  "tested": [
+    {
+      "action": "Opened the OAuth sign-in endpoint api.notion.com/v1/oauth/authorize with a made-up app ID",
+      "result": "HTTP 200; served a page at app.notion.com/install-integration. It checks the app ID in the browser, so the made-up ID could not be judged here.",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the developer console page www.notion.so/profile/integrations",
+      "result": "HTTP 200; the page loads (app.notion.com/profile/integrations)",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Read Composio's toolkit page docs.composio.dev/toolkits/notion",
+      "result": "Auth schemes: OAUTH2, API_KEY; Composio-managed: OAUTH2; it lists the redirect URI https://backend.composio.dev/api/v1/auth-apps/add.",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the 5 cited sources",
+      "result": "5 of 5 load",
+      "date": "2026-12-05"
+    }
+  ],
+  "unverified": [
+    {
+      "claim": "Time to first connection ~30 minutes assumes developer familiarity with OAuth and Notion Developer portal",
+      "how_to_confirm": "Track actual time for a new developer to complete create_integration + composio_config steps"
+    }
+  ],
+  "last_verified": "2026-12-05",
+  "verified_by": "live agent research with nvidia/nemotron-3-ultra-550b-a55b:free (docs only, no setup actions)"
+}

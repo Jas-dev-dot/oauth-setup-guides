@@ -1,0 +1,533 @@
+{
+  "app": {
+    "name": "Gmail",
+    "website": "https://mail.google.com",
+    "category": "Email (Google Workspace)",
+    "composio_toolkit": "gmail",
+    "composio_managed_oauth": "yes",
+    "oauth_supported": true
+  },
+  "last_verified": "2026-12-05",
+  "verified_by": "manual research, official docs only",
+  "use_case": "Agent reads, searches and drafts replies in users' Gmail inboxes",
+  "verdict": {
+    "difficulty": 5,
+    "difficulty_label": "Audited / contractual",
+    "difficulty_reason": "Reading mail needs restricted scopes (e.g. `gmail.readonly`), which require restricted-scope verification and an annual third-party CASA security assessment if data touches your servers.",
+    "time_to_first_connection": "~1 hr",
+    "time_to_production": "Several weeks (Google: “can potentially take several weeks”), plus the security assessment",
+    "hands_on_effort": "2–5 days (policies, domain, demo video, justifications, assessment prep)",
+    "biggest_blocker": "CASA security assessment by a Google-approved lab, renewed every year",
+    "advice": "Start in Testing with up to 100 users while you prepare verification. If you only need to send mail, avoid the restricted read scopes: the score drops to about 3. Build verification time into your launch plan; Google says so explicitly.",
+    "confidence": "medium"
+  },
+  "alternatives": [
+    {
+      "path": "Send-only (`gmail.send`)",
+      "difficulty": 3,
+      "note": "Not on the restricted list; likely sensitive-scope verification (up to 10 days). Sensitivity tier unverified."
+    },
+    {
+      "path": "Internal app (your own Google Workspace org)",
+      "difficulty": 1,
+      "note": "No verification and no 100-user cap, but only your org's accounts can sign in."
+    },
+    {
+      "path": "Personal mode (just you)",
+      "difficulty": 1,
+      "note": "Google names “a personal AI agent” as an example. Can't be switched to External later."
+    },
+    {
+      "path": "Composio managed app",
+      "difficulty": 1,
+      "note": "No setup; limited to the scopes Composio's app is approved for, and “App is blocked” if a scope isn't approved."
+    }
+  ],
+  "need_own_app": {
+    "summary": "Composio provides a managed Google app. Bring your own if:",
+    "reasons": [
+      "You need scopes Composio's app isn't approved for (Google shows “App is blocked”)",
+      "You want your app's name on Google's consent screen",
+      "You need a dedicated API quota"
+    ]
+  },
+  "stages": [
+    {
+      "id": "testing",
+      "name": "Testing",
+      "unlocks": "Listed test users can connect",
+      "restrictions": [
+        "Up to 100 users",
+        "Unverified-app warning screen",
+        "Refresh token lifetime is limited (Composio says ~7 days)"
+      ],
+      "time": "~1 hr"
+    },
+    {
+      "id": "brand",
+      "name": "Published + brand verified",
+      "unlocks": "Your name and logo on the consent screen",
+      "restrictions": [
+        "Restricted scopes still need verification",
+        "Compliant brand results expire after 7 days if not published"
+      ],
+      "time": "Minutes (automated) or 2–3 business days"
+    },
+    {
+      "id": "restricted",
+      "name": "Restricted scopes verified",
+      "unlocks": "Any Google user, no cap, no warning",
+      "restrictions": [
+        "Security assessment (CASA) is the final step if data passes through your servers"
+      ],
+      "time": "Several weeks + assessment"
+    },
+    {
+      "id": "ongoing",
+      "name": "Ongoing",
+      "unlocks": "Keep access",
+      "restrictions": [
+        "Re-verify at least every 12 months after the assessor's letter",
+        "Assessment level may rise with your user base"
+      ],
+      "time": "Yearly"
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Google Cloud project with the Gmail API enabled",
+      "stage": "testing",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/googlesuper",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "Homepage on a domain you own (not just a login page) describing the app",
+      "stage": "brand",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "Privacy policy on the same domain, linked from the homepage and consent screen, disclosing use of Google user data",
+      "stage": "brand",
+      "owner": "agent",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "Domain verified in Google Search Console by a project Owner or Editor",
+      "stage": "brand",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "Justification for each scope, explaining why narrower scopes won't work",
+      "stage": "restricted",
+      "owner": "agent",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "Unlisted YouTube demo video in English: consent flow, app name, client ID in the address bar, use of each scope",
+      "stage": "restricted",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "Limited Use compliance: data only for prominent user-facing features; no ads or data brokers",
+      "stage": "restricted",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "CASA security assessment by a Google-approved lab (if restricted data is stored on or passes through your servers)",
+      "stage": "restricted",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://support.google.com/cloud/answer/13465431",
+          "date": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "stage": "testing",
+      "owner": "human",
+      "title": "Create the project and enable the Gmail API",
+      "time": "5 min",
+      "instruction": "Google Cloud console → select or create a project → APIs & Services → Library → Gmail API → Enable.",
+      "done_when": "The API page shows Manage",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/googlesuper",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "testing",
+      "owner": "human",
+      "title": "Set up branding and audience",
+      "time": "10 min",
+      "instruction": "Google Auth Platform → Branding (name, support email, developer contact). Audience → External; add every test account under Test users.",
+      "done_when": "App is in Testing with test users",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/googlesuper",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "testing",
+      "owner": "agent",
+      "title": "Pick the narrowest scopes",
+      "time": "5 min",
+      "instruction": "Map each agent feature to the narrowest Gmail scope. Avoid `https://mail.google.com/` unless you need IMAP/SMTP. Never request scopes for future features.",
+      "done_when": "Scope list with a reason per scope",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://support.google.com/cloud/answer/13464325",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "testing",
+      "owner": "human",
+      "title": "Add scopes and create the OAuth client",
+      "time": "10 min",
+      "instruction": "Data Access → Add or remove scopes (full URLs). Clients → Create client → Web application, redirect URI `https://backend.composio.dev/api/v1/auth-apps/add`. Copy the ID and secret.",
+      "done_when": "Client created; credentials stored",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/googlesuper",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "testing",
+      "owner": "human",
+      "title": "Create the Composio auth config and connect",
+      "time": "10 min",
+      "instruction": "At dashboard.composio.dev, make sure you are in Platform, not \"For You\" (use Switch at the top left), and open your project. Then Auth Configs → Create → Gmail → OAuth 2.0 → Your Own Credentials; same scopes as Data Access. Connect with a test user.",
+      "done_when": "Account shows Active under Accounts",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/googlesuper",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "brand",
+      "owner": "agent",
+      "title": "Draft privacy policy and homepage copy",
+      "time": "30 min",
+      "instruction": "Cover how the app accesses, uses, stores and shares Google user data, and the Limited Use disclosure.",
+      "done_when": "Drafts ready to publish",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "brand",
+      "owner": "human",
+      "title": "Publish pages and verify the domain",
+      "time": "1–2 hrs",
+      "instruction": "Publish the homepage and privacy policy on your domain; verify the domain in Search Console.",
+      "done_when": "Domain verified",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "brand",
+      "owner": "wait",
+      "title": "Brand verification",
+      "time": "Minutes, or 2–3 business days if manual",
+      "instruction": "Don't change branding while verification is in progress; you'd have to cancel it.",
+      "done_when": "Branding shows verified",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "restricted",
+      "owner": "agent",
+      "title": "Write scope justifications and video script",
+      "time": "30 min",
+      "instruction": "One justification per scope, explaining why narrower scopes won't work; a script showing consent, app name, client ID in the URL bar and each scope in use.",
+      "done_when": "Drafts reviewed by you",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "restricted",
+      "owner": "human",
+      "title": "Record the demo video and submit for verification",
+      "time": "2–3 hrs",
+      "instruction": "Upload as unlisted YouTube; submit from Google Auth Platform → Verification Center. Pick the permitted application type.",
+      "done_when": "Submission accepted",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "restricted",
+      "owner": "wait",
+      "title": "Restricted scope review",
+      "time": "Several weeks",
+      "instruction": "Watch the developer contact email; Google may ask for more information and pause review until you reply.",
+      "done_when": "Google asks you to start the security assessment",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "restricted",
+      "owner": "human",
+      "title": "Complete the CASA security assessment",
+      "time": "No official timeline",
+      "instruction": "Engage a Google-approved lab; the app is assessed at level AL1 or AL2 against an OWASP ASVS-based standard.",
+      "done_when": "Letter of Validation issued; app verified",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://support.google.com/cloud/answer/13465431",
+          "date": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "gmail.send",
+      "purpose": "Send mail as the user",
+      "review_risk": "medium",
+      "note": "Not on the restricted list; sensitivity tier unverified"
+    },
+    {
+      "scope": "gmail.compose",
+      "purpose": "Create drafts and send",
+      "review_risk": "very high",
+      "note": "Restricted"
+    },
+    {
+      "scope": "gmail.readonly",
+      "purpose": "Read and search mail",
+      "review_risk": "very high",
+      "note": "Restricted: verification + CASA"
+    },
+    {
+      "scope": "gmail.modify",
+      "purpose": "Read, label, archive",
+      "review_risk": "very high",
+      "note": "Restricted"
+    },
+    {
+      "scope": "https://mail.google.com/",
+      "purpose": "Full access including IMAP/SMTP/POP3",
+      "review_risk": "very high",
+      "note": "Restricted; in Composio's default Google Super scopes"
+    }
+  ],
+  "blockers": [
+    {
+      "symptom": "“App is blocked”",
+      "cause": "The OAuth client requests scopes Google hasn't approved for it",
+      "fix": "Remove the scope, or verify your own app for it",
+      "owner": "human"
+    },
+    {
+      "symptom": "Users must reconnect every week or so",
+      "cause": "Refresh tokens are limited while the app is in Testing",
+      "fix": "Publish the app (and verify for restricted scopes)",
+      "owner": "human"
+    },
+    {
+      "symptom": "New users can't sign in",
+      "cause": "100-user cap for unverified apps",
+      "fix": "Complete verification",
+      "owner": "human"
+    },
+    {
+      "symptom": "“API has not been used in project”",
+      "cause": "Gmail API not enabled in the project that owns the credentials",
+      "fix": "Enable it, wait a few minutes, retry",
+      "owner": "human"
+    },
+    {
+      "symptom": "`Error 400: invalid_scope`",
+      "cause": "Scope missing the full URL prefix or misspelled",
+      "fix": "Use full scope URLs from Google's scope list",
+      "owner": "agent"
+    }
+  ],
+  "rejection_reasons": [
+    "Scope justification insufficient, or a narrower scope would work",
+    "Homepage is only a login page or doesn't describe the app",
+    "Privacy policy on a different domain or not matching the consent-screen link",
+    "Demo video missing the consent flow, app name, client ID or a scope's use"
+  ],
+  "agent_builder_notes": [
+    "If user data is used to train AI models, the demo video must show users explicitly consenting to it.",
+    "Limited Use: data may only power prominent user-facing features; humans reading user data is restricted.",
+    "Google names “a personal AI agent” as an example of an app that can run in Personal mode without verification."
+  ],
+  "composio": {
+    "redirect_uri": "https://backend.composio.dev/api/v1/auth-apps/add",
+    "notes": "One OAuth client in one Google Cloud project can serve Gmail and the other Google toolkits; enable each API and reuse the client in a new auth config."
+  },
+  "sources": [
+    {
+      "title": "Restricted scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Sensitive scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Brand verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Restricted scopes list",
+      "url": "https://support.google.com/cloud/answer/13464325",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Verification requirements",
+      "url": "https://support.google.com/cloud/answer/13464321",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "When verification isn't needed",
+      "url": "https://support.google.com/cloud/answer/13464323",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Security assessment",
+      "url": "https://support.google.com/cloud/answer/13465431",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Composio Google Super toolkit (setup steps shared by Google toolkits)",
+      "url": "https://docs.composio.dev/toolkits/googlesuper",
+      "read": "2026-12-05"
+    }
+  ],
+  "tested": [
+    {
+      "action": "Opened the OAuth sign-in endpoint accounts.google.com/o/oauth2/v2/auth with a made-up app ID",
+      "result": "HTTP 200; the provider rejected it: \"invalid_client: The OAuth client was not found\"",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the developer console page console.cloud.google.com/apis/credentials",
+      "result": "HTTP 200; asks for sign-in (accounts.google.com/v3/signin/identifier), as expected without an account",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Read Composio's toolkit page docs.composio.dev/toolkits/gmail",
+      "result": "Auth schemes: OAUTH2, S2S_OAUTH2; Composio-managed: OAUTH2; it lists the redirect URI https://backend.composio.dev/api/v1/auth-apps/add.",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the 8 cited sources",
+      "result": "8 of 8 load",
+      "date": "2026-12-05"
+    }
+  ],
+  "unverified": [
+    {
+      "claim": "Testing-mode refresh tokens expire after 7 days (stated by Composio; Google's pages read only say “limited”)",
+      "how_to_confirm": "Google support answer 15549945"
+    },
+    {
+      "claim": "Whether `gmail.send` is sensitive or non-sensitive",
+      "how_to_confirm": "Google's sensitive scope list (support answer 9110914)"
+    },
+    {
+      "claim": "CASA cost and time",
+      "how_to_confirm": "Quotes from authorized labs"
+    }
+  ]
+}

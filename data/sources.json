@@ -1,0 +1,232 @@
+{
+  "zoom": {
+    "name": "Zoom",
+    "website": "zoom.us",
+    "category": "Video meetings",
+    "composio": "zoom",
+    "urls": [
+      "https://developers.zoom.us/docs/integrations/create",
+      "https://developers.zoom.us/docs/integrations/oauth-scopes-overview",
+      "https://developers.zoom.us/docs/distribute/app-review-process",
+      "https://developers.zoom.us/blog/how-long-does-app-review-take",
+      "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps"
+    ]
+  },
+  "notion": {
+    "name": "Notion",
+    "website": "notion.com",
+    "category": "Docs & wiki",
+    "composio": "notion",
+    "urls": [
+      "https://developers.notion.com/guides/authorization/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"
+    ]
+  },
+  "salesforce": {
+    "name": "Salesforce",
+    "website": "salesforce.com",
+    "category": "CRM",
+    "composio": "salesforce",
+    "urls": [
+      "https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html",
+      "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-auth-eca.html",
+      "https://developer.salesforce.com/docs/platform/isvforce/guide/security-review-how-it-works.html",
+      "https://developer.salesforce.com/blogs/2023/04/prepare-your-app-to-pass-the-appexchange-security-review"
+    ]
+  },
+  "linear": {
+    "name": "Linear",
+    "website": "linear.app",
+    "category": "Project management",
+    "composio": "linear",
+    "urls": [
+      "https://linear.app/developers/oauth-2-0-authentication",
+      "https://linear.app/developers/oauth-actor-authorization",
+      "https://linear.app/developers/agents",
+      "https://linear.app/docs/integration-directory"
+    ]
+  },
+  "asana": {
+    "name": "Asana",
+    "website": "asana.com",
+    "category": "Project management",
+    "composio": "asana",
+    "urls": [
+      "https://developers.asana.com/docs/oauth",
+      "https://developers.asana.com/docs/oauth-scopes",
+      "https://developers.asana.com/docs/share-your-app",
+      "https://developers.asana.com/docs/publish-your-app"
+    ]
+  },
+  "jira": {
+    "name": "Jira",
+    "website": "atlassian.com/software/jira",
+    "category": "Project management",
+    "composio": "jira",
+    "urls": [
+      "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps",
+      "https://developer.atlassian.com/cloud/oauth/getting-started/enabling-oauth-3lo",
+      "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps",
+      "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines"
+    ]
+  },
+  "outlook": {
+    "name": "Microsoft Outlook",
+    "website": "outlook.com",
+    "category": "Email & calendar",
+    "composio": "outlook",
+    "urls": [
+      "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/application-consent-experience",
+      "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent"
+    ]
+  },
+  "dropbox": {
+    "name": "Dropbox",
+    "website": "dropbox.com",
+    "category": "File storage",
+    "composio": "dropbox",
+    "urls": [
+      "https://docs.dropboxapi.com/dropbox-api/docs/oauth",
+      "https://docs.dropboxapi.com/dropbox-api/docs/developer-resources/developer-guide"
+    ]
+  },
+  "shopify": {
+    "name": "Shopify",
+    "website": "shopify.com",
+    "category": "E-commerce",
+    "composio": "shopify",
+    "urls": [
+      "https://shopify.dev/docs/apps/launch/distribution",
+      "https://shopify.dev/docs/apps/launch/app-store-review/review-process",
+      "https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements",
+      "https://shopify.dev/docs/apps/launch/protected-customer-data"
+    ]
+  },
+  "xero": {
+    "name": "Xero",
+    "website": "xero.com",
+    "category": "Accounting",
+    "composio": "xero",
+    "urls": [
+      "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "https://developer.xero.com/faq/oauth2",
+      "https://developer.xero.com/documentation/best-practices/api-call-efficiencies/rate-limits",
+      "https://developer.xero.com/pricing"
+    ]
+  },
+  "discord": {
+    "name": "Discord",
+    "website": "discord.com",
+    "category": "Chat",
+    "composio": "discord",
+    "urls": [
+      "https://docs.discord.com/developers/topics/oauth2",
+      "https://docs.discord.com/developers/gateway/getting-started-with-privileged-intent-review",
+      "https://support-dev.discord.com/hc/en-us/articles/40281523410967-Changes-to-Privileged-Intent-Access-for-Discord-Apps"
+    ]
+  },
+  "airtable": {
+    "name": "Airtable",
+    "website": "airtable.com",
+    "category": "Database",
+    "composio": "airtable",
+    "urls": [
+      "https://airtable.com/developers/web/guides/oauth-integrations.md",
+      "https://support.airtable.com/articles/6811769763-third-party-integrations-via-oauth-overview"
+    ]
+  },
+  "box": {
+    "name": "Box",
+    "website": "box.com",
+    "category": "File storage",
+    "composio": "box",
+    "urls": [
+      "https://developer.box.com/guides/authentication/oauth2",
+      "https://developer.box.com/guides/authentication/oauth2/oauth2-setup",
+      "https://developer.box.com/guides/getting-started/plan-your-integration"
+    ]
+  },
+  "quickbooks": {
+    "name": "QuickBooks",
+    "website": "quickbooks.intuit.com",
+    "category": "Accounting",
+    "composio": "quickbooks",
+    "urls": [
+      "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/faq",
+      "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app",
+      "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements"
+    ]
+  },
+  "spotify": {
+    "name": "Spotify",
+    "website": "spotify.com",
+    "category": "Media",
+    "composio": "spotify",
+    "urls": [
+      "https://developer.spotify.com/documentation/web-api/concepts/authorization",
+      "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+      "https://developer.spotify.com/blog/2025-04-15-updating-the-criteria-for-web-api-extended-access",
+      "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide"
+    ]
+  },
+  "linkedin": {
+    "name": "LinkedIn",
+    "website": "linkedin.com",
+    "category": "Social",
+    "composio": "linkedin",
+    "urls": [
+      "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+      "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+      "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access"
+    ]
+  },
+  "intercom": {
+    "name": "Intercom",
+    "website": "intercom.com",
+    "category": "Customer support",
+    "composio": "intercom",
+    "urls": [
+      "https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/setting-up-oauth",
+      "https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/oauth-scopes",
+      "https://developers.intercom.com/docs/publish-to-the-app-store/review-publish-your-app"
+    ]
+  },
+  "pipedrive": {
+    "name": "Pipedrive",
+    "website": "pipedrive.com",
+    "category": "CRM",
+    "composio": "pipedrive",
+    "urls": [
+      "https://pipedrive.readme.io/docs/marketplace-oauth-authorization",
+      "https://pipedrive.readme.io/docs/marketplace-registering-the-app",
+      "https://pipedrive.readme.io/docs/marketplace-app-approval-process"
+    ]
+  },
+  "googlecalendar": {
+    "name": "Google Calendar",
+    "website": "calendar.google.com",
+    "category": "Calendar",
+    "composio": "googlecalendar",
+    "urls": [
+      "https://developers.google.com/workspace/calendar/api/auth?hl=en",
+      "https://developers.google.com/workspace/guides/configure-oauth-consent",
+      "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "https://support.google.com/cloud/answer/13463073?hl=en"
+    ]
+  },
+  "figma": {
+    "name": "Figma",
+    "website": "figma.com",
+    "category": "Design",
+    "composio": "figma",
+    "urls": [
+      "https://developers.figma.com/docs/rest-api/oauth-apps",
+      "https://developers.figma.com/docs/updates-to-figmas-developer-platform",
+      "https://help.figma.com/hc/en-us/articles/35074258201495-Publish-apps-to-the-Figma-Community"
+    ]
+  }
+}

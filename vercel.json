@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 300,
+      "includeFiles": "{public,data}/**"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/freshness",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/refresh",
+      "schedule": "0 7 * * *"
+    }
+  ]
+}

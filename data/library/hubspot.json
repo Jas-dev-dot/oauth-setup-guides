@@ -1,0 +1,440 @@
+{
+  "app": {
+    "name": "HubSpot",
+    "website": "https://www.hubspot.com",
+    "category": "CRM",
+    "composio_toolkit": "hubspot",
+    "composio_managed_oauth": "yes",
+    "oauth_supported": true
+  },
+  "last_verified": "2026-12-05",
+  "verified_by": "manual research, official docs only",
+  "use_case": "Agent reads and updates CRM contacts, companies and deals for many customer accounts",
+  "verdict": {
+    "difficulty": 4,
+    "difficulty_label": "Gated review",
+    "difficulty_reason": "Before listing, the app is capped at 25 installs, and listing needs 3 active installs from unaffiliated accounts before you can apply.",
+    "time_to_first_connection": "~45 min",
+    "time_to_production": "Initial review within 10 business days; whole process up to 60 days from feedback",
+    "hands_on_effort": "~1 day (setup docs, listing, support pages)",
+    "biggest_blocker": "25-install cap until listed; every pre-listing user sees an “unverified app” warning and must type “I accept the risk”",
+    "advice": "Verify your domain on day one (DNS, under 48 hours) to soften the warning, get 3 real customers active, then submit for listing. Composio's own managed HubSpot app is still waiting for approval, so its users see the warning too.",
+    "confidence": "high"
+  },
+  "alternatives": [
+    {
+      "path": "Composio managed app",
+      "difficulty": 2,
+      "note": "No setup, but it is still awaiting HubSpot approval with no ETA; users see the unverified-app warning."
+    },
+    {
+      "path": "Private distribution (up to 10 allowlisted accounts)",
+      "difficulty": 1,
+      "note": "Fine for a handful of design partners; no listing needed."
+    }
+  ],
+  "need_own_app": {
+    "summary": "Composio provides a managed HubSpot app, but it's still unverified. Bring your own app if:",
+    "reasons": [
+      "The unverified-app warning blocks your rollout",
+      "You need scopes the managed app doesn't offer (you can only remove optional ones there)",
+      "You want your name and branding on the consent screen",
+      "You want to control app review and rollout yourself"
+    ]
+  },
+  "stages": [
+    {
+      "id": "dev",
+      "name": "Development",
+      "unlocks": "Install in up to 10 developer test accounts",
+      "restrictions": [],
+      "time": "~45 min"
+    },
+    {
+      "id": "prelisting",
+      "name": "Published, not listed",
+      "unlocks": "Install in up to 25 production accounts",
+      "restrictions": [
+        "Unverified-app banner; users must type “I accept the risk”",
+        "With a verified domain the banner says the app hasn't been reviewed by HubSpot"
+      ],
+      "time": "Same day (+ up to 48 h for domain verification)"
+    },
+    {
+      "id": "listed",
+      "name": "Listed on HubSpot Marketplace",
+      "unlocks": "Unlimited installs, no warning banner",
+      "restrictions": [
+        "Only one app under review at a time"
+      ],
+      "time": "Initial review ≤10 business days; process ≤60 days"
+    },
+    {
+      "id": "certified",
+      "name": "Certified (optional)",
+      "unlocks": "Certified badge and curated collections",
+      "restrictions": [
+        "6+ months listed, 60+ active installs, >95% success rate, security review, demo video; renew every 2 years"
+      ],
+      "time": "≤60 days from feedback"
+    }
+  ],
+  "requirements": [
+    {
+      "item": "A standard HubSpot account with the Development area (legacy developer accounts were migrated by March 9, 2026); Super Admin to install apps",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/getting-started/account-types.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "HubSpot CLI: new apps are built on the developer platform; legacy public apps can't be created since June 23, 2026",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/overview.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "Sign HubSpot's Acceptable Use Policy (Begin publishing) before installing outside test accounts",
+      "stage": "prelisting",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "A verified domain (DNS TXT record); one per account, shared by all its apps",
+      "stage": "prelisting",
+      "owner": "agent",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "3+ active installs in unaffiliated production accounts (activity in the past 30 days)",
+      "stage": "listed",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "item": "Public setup documentation, terms of service, privacy policy and at least one support contact",
+      "stage": "listed",
+      "owner": "agent",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md",
+          "date": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Create the app",
+      "time": "15 min",
+      "instruction": "Create a developer-platform app with the HubSpot CLI and set `distribution` to `marketplace`, auth type `oauth`. Add name, description, logo and support details; users see these on install.",
+      "done_when": "The app appears under Development → Projects",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Add the Composio redirect URL and copy credentials",
+      "time": "3 min",
+      "instruction": "Add `https://backend.composio.dev/api/v1/auth-apps/add` to the redirect URLs, then copy the Client ID and Client Secret.",
+      "done_when": "Redirect URL saved; credentials stored",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/hubspot",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "agent",
+      "title": "Plan required vs optional scopes",
+      "time": "5 min",
+      "instruction": "Composio recommends only `oauth` as required and tool permissions as optional, so you can add permissions later without breaking installs.",
+      "done_when": "Scope plan agreed",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/hubspot",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Enable scopes and create the Composio auth config",
+      "time": "10 min",
+      "instruction": "Mark scopes Required or Optional in HubSpot. In Composio choose OAuth2 → Use your own developer authentication, and set `scopes` / `optional_scopes` to match exactly. Connect Account.",
+      "done_when": "The account shows Active",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/hubspot",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "prelisting",
+      "owner": "human",
+      "title": "Begin publishing",
+      "time": "5 min",
+      "instruction": "Review and sign the Acceptable Use Policy to install outside test accounts.",
+      "done_when": "Installs in production accounts allowed (up to 25)",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "prelisting",
+      "owner": "agent",
+      "title": "Verify your domain",
+      "time": "10 min + up to 48 h",
+      "instruction": "Development → Domain → Verify a domain; add the TXT record. An agent can generate the record and poll DNS.",
+      "done_when": "Domain shows verified",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "prelisting",
+      "owner": "human",
+      "title": "Reach 3 active installs",
+      "time": "Weeks (depends on you)",
+      "instruction": "Unaffiliated production accounts with successful app activity in the past 30 days.",
+      "done_when": "3+ active installs",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "listed",
+      "owner": "agent",
+      "title": "Draft setup docs and listing",
+      "time": "1 hr",
+      "instruction": "Public setup documentation specific to the HubSpot integration, listing copy, and a check that shared data matches scopes and pricing matches your website.",
+      "done_when": "Drafts ready",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "listed",
+      "owner": "human",
+      "title": "Publish pages and submit the listing",
+      "time": "2–3 hrs",
+      "instruction": "Publish the docs, terms and privacy policy; a Super Admin submits the listing (800×800 icon, up to 8 screenshots).",
+      "done_when": "Submission accepted",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/guides/apps/marketplace/listing-your-app",
+          "date": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "stage": "listed",
+      "owner": "wait",
+      "title": "Ecosystem Quality team review",
+      "time": "≤10 business days initial; ≤60 days total",
+      "instruction": "Respond to feedback. Missing requirements set the listing back to Draft.",
+      "done_when": "Listing live",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md",
+          "date": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "oauth",
+      "purpose": "Required base scope",
+      "review_risk": "low"
+    },
+    {
+      "scope": "crm.objects.contacts.read",
+      "purpose": "Read contacts",
+      "review_risk": "low",
+      "note": "Put in optional scopes unless your product can't work without it"
+    },
+    {
+      "scope": "crm.objects.contacts.write",
+      "purpose": "Update contacts",
+      "review_risk": "low"
+    },
+    {
+      "scope": "crm.objects.deals.read",
+      "purpose": "Read deals",
+      "review_risk": "low"
+    }
+  ],
+  "blockers": [
+    {
+      "symptom": "“Connecting an unverified app” warning",
+      "cause": "App not listed (or no verified domain)",
+      "fix": "Verify the domain now; get listed to remove the banner",
+      "owner": "human"
+    },
+    {
+      "symptom": "Installs fail after 25 accounts",
+      "cause": "Pre-listing install cap",
+      "fix": "Get listed on the HubSpot Marketplace",
+      "owner": "human"
+    },
+    {
+      "symptom": "Scope mismatch or callback error",
+      "cause": "A scope is missing in HubSpot, or required/optional categories differ between HubSpot and Composio",
+      "fix": "Make both sides match exactly, then reconnect",
+      "owner": "human"
+    },
+    {
+      "symptom": "Can't install the app",
+      "cause": "Installer isn't a Super Admin",
+      "fix": "Ask a Super Admin in the customer's account",
+      "owner": "human"
+    }
+  ],
+  "rejection_reasons": [
+    "Listing URLs not live and public",
+    "Shared data doesn't match the requested scopes",
+    "Pricing on the listing doesn't match your website",
+    "Submitting a second app while one is under review (auto-rejected)"
+  ],
+  "agent_builder_notes": [
+    "AI connectors must use user-level permissions or HubSpot's MCP server to be listed.",
+    "Webhooks and HubSpot triggers need a public app with an App ID and developer API key; private apps can't receive webhooks."
+  ],
+  "composio": {
+    "redirect_uri": "https://backend.composio.dev/api/v1/auth-apps/add",
+    "notes": "Every scope Composio requests must be enabled in the HubSpot app with the same Required/Optional category, or HubSpot rejects the authorization. Reconnect accounts after scope changes."
+  },
+  "sources": [
+    {
+      "title": "Manage apps in HubSpot (verified domains, install limits)",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot.md",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "App Marketplace listing requirements",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Certification requirements",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements.md",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Account types",
+      "url": "https://developers.hubspot.com/docs/getting-started/account-types.md",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Developer platform overview",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/overview.md",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Listing your app",
+      "url": "https://developers.hubspot.com/docs/guides/apps/marketplace/listing-your-app",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Composio HubSpot toolkit",
+      "url": "https://docs.composio.dev/toolkits/hubspot",
+      "read": "2026-12-05"
+    }
+  ],
+  "tested": [
+    {
+      "action": "Opened the OAuth sign-in endpoint app.hubspot.com/oauth/authorize with a made-up app ID",
+      "result": "HTTP 200; served a page at app.hubspot.com/oauth/authorize. It checks the app ID in the browser, so the made-up ID could not be judged here.",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the developer console page app.hubspot.com/developer",
+      "result": "HTTP 200; the page loads (app.hubspot.com/developer)",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Read Composio's toolkit page docs.composio.dev/toolkits/hubspot",
+      "result": "Auth schemes: OAUTH2, API_KEY; Composio-managed: OAUTH2; it lists the redirect URI https://backend.composio.dev/api/v1/auth-apps/add.",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the 7 cited sources",
+      "result": "7 of 7 load",
+      "date": "2026-12-05"
+    }
+  ],
+  "unverified": [
+    {
+      "claim": "Install limits for existing legacy public apps",
+      "how_to_confirm": "HubSpot developer support or legacy docs"
+    },
+    {
+      "claim": "Real-world listing review duration",
+      "how_to_confirm": "Developer reports, or a real submission"
+    }
+  ]
+}

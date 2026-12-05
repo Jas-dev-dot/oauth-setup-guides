@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OAuth Setup Guides</title>
+  <meta name="description" content="How long each provider takes to approve an OAuth app, what blocks approval, and which setup steps an agent can do for you.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header id="top"></header>
+    <section class="wrap lookup" aria-labelledby="h">
+      <h1 id="h">OAuth app approval, provider by provider</h1>
+      <p class="lede">See how long approval takes, what usually blocks it, and which steps an agent can do for you. Every claim links to its source.</p>
+      <form class="gen" id="gen" autocomplete="off">
+        <input id="app" name="app" list="apps" aria-label="App name or website" placeholder="App name or website, e.g. Notion or figma.com" required>
+        <datalist id="apps"></datalist>
+        <button id="go" type="submit">Get guide</button>
+      </form>
+      <p class="hint" id="hint">If there's no guide yet, an agent researches the app now. That takes one to five minutes.</p>
+      <div class="progress" id="progress" aria-live="polite">
+        <div class="status" id="status"></div>
+        <ol id="log"></ol>
+      </div>
+    </section>
+  </div>
+
+  <main class="wrap">
+    <section aria-labelledby="lib-h">
+      <div class="section-head">
+        <div>
+          <h2 id="lib-h">Library</h2>
+          <p id="lib-count">Loading guides…</p>
+        </div>
+        <input class="filter" id="filter" type="search" placeholder="Filter by app or category" aria-label="Filter guides">
+      </div>
+      <table class="lib stack">
+        <thead><tr><th>App</th><th>Difficulty</th><th>Time to production</th><th>Biggest blocker</th><th>Checked</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="score-h" id="scoring">
+      <div class="section-head">
+        <div>
+          <h2 id="score-h">How difficulty is scored</h2>
+          <p>The score comes from the hardest gate between registering an app and unrestricted production, not from the number of steps.</p>
+        </div>
+      </div>
+      <div class="rubric" id="rubric"></div>
+    </section>
+  </main>
+
+  <footer class="wrap"><p>Guides are research, not promises from the providers. Check the sources and the date a guide was checked before you plan a launch around a timeline.</p></footer>
+
+  <script type="module">
+    import { esc, scale, shell, RUBRIC } from "/common.js";
+
+    document.getElementById("top").innerHTML = shell(
+      `<nav class="topnav" aria-label="Sections"><a href="#lib-h">Library</a><a href="#scoring">Scoring</a></nav>`
+    );
+    document.getElementById("rubric").innerHTML = RUBRIC.map(
+      ([label, desc], i) => `<div>${scale(i + 1)}<b>${i + 1}. ${esc(label)}</b>${esc(desc)}</div>`
+    ).join("");
+
+    const rows = document.getElementById("rows");
+    const count = document.getElementById("lib-count");
+    let guides = [];
+    let apps = { library: [], verified: [] };
+
+    const outdated = (g) => g.freshness?.status === "affected" || (g.last_verified && Date.now() - Date.parse(g.last_verified) > 90 * 864e5);
+    function render(list) {
+      rows.innerHTML = list.length
+        ? list.map((g) => `
+          <tr data-href="/guide/${esc(g.slug)}">
+            <td class="app"><a href="/guide/${esc(g.slug)}">${esc(g.name)}</a><span class="cat">${esc(g.category)}</span></td>
+            <td data-l="Difficulty"><span class="diff">${scale(g.difficulty)}<span class="lbl">${esc(g.difficulty_label)}</span></span></td>
+            <td class="prod" data-l="Time to production">${esc(g.time_to_production)}</td>
+            <td class="blk" data-l="Biggest blocker">${esc(g.biggest_blocker)}</td>
+            <td class="chk" data-l="Checked">${outdated(g) ? '<span class="flag">May be out of date</span>' : ""}${esc(g.last_verified ?? "")}<div class="src">${g.source === "generated" ? "Agent research" : "Hand-researched"}</div></td>
+          </tr>`).join("")
+        : `<tr><td colspan="5" class="empty">No guide matches. Type the app's name above and the agent will research it.</td></tr>`;
+    }
+    rows.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-href]");
+      if (tr && !e.target.closest("a")) location.href = tr.dataset.href;
+    });
+
+    fetch("/api/guides").then((r) => r.json()).then((list) => {
+      guides = list;
+      const stale = list.filter(outdated).length;
+      count.textContent = `${list.length} guides, easiest first.${stale ? ` ${stale} may be out of date.` : ""}`;
+      render(guides);
+    }).catch(() => { count.textContent = "The library didn't load. Refresh to try again."; });
+
+    fetch("/api/apps").then((r) => r.json()).then((a) => {
+      apps = a;
+      const names = new Set([...a.library, ...a.verified].map((x) => x.name));
+      document.getElementById("apps").innerHTML = [...names].sort().map((n) => `<option value="${esc(n)}">`).join("");
+    });
+
+    document.getElementById("filter").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      render(guides.filter((g) => `${g.name} ${g.category}`.toLowerCase().includes(q)));
+    });
+
+    const input = document.getElementById("app");
+    const hint = document.getElementById("hint");
+    const defaultHint = hint.innerHTML;
+    const find = (q) => {
+      const k = q.trim().toLowerCase();
+      return {
+        guide: guides.find((g) => g.name.toLowerCase() === k || g.slug === k),
+        verified: apps.verified.find((x) => x.name.toLowerCase() === k || x.slug === k),
+      };
+    };
+    input.addEventListener("input", () => {
+      const { guide, verified } = find(input.value);
+      if (guide) hint.innerHTML = `There's already a guide for <b>${esc(guide.name)}</b>. Press Get guide to open it.`;
+      else if (verified) hint.innerHTML = `<b>${esc(verified.name)}</b> has ${verified.pages} checked official pages, so research starts from those and is quicker.`;
+      else hint.innerHTML = defaultHint;
+    });
+
+    // Live research over Server-Sent Events.
+    const form = document.getElementById("gen");
+    const go = document.getElementById("go");
+    const progress = document.getElementById("progress");
+    const status = document.getElementById("status");
+    const log = document.getElementById("log");
+    const LABEL = { search: "Search", fetch: "Read", note: "", submit: "Write", test: "Check" };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const app = input.value.trim();
+      if (!app) return;
+      const { guide, verified } = find(app);
+      if (guide) return (location.href = `/guide/${guide.slug}`);
+      if (verified?.has_guide) return (location.href = `/guide/${verified.slug}`);
+
+      go.disabled = true;
+      progress.classList.add("on");
+      log.innerHTML = "";
+      status.innerHTML = `<span class="spinner"></span><span>Researching <b>${esc(app)}</b>. The guide opens here when it's ready.</span>`;
+      const started = Date.now();
+
+      const es = new EventSource(`/api/generate?app=${encodeURIComponent(app)}`);
+      es.addEventListener("progress", (ev) => {
+        const p = JSON.parse(ev.data);
+        if (p.kind === "result") {
+          // Attach the result to its own line; parallel calls finish out of order.
+          const open = [...log.querySelectorAll("li:not(.done)")];
+          const li = open.find((l) => p.ref && l.dataset.ref === p.ref) ?? open.filter((l) => l.dataset.ref).pop();
+          if (li) {
+            li.classList.add("done");
+            li.querySelector(".v").insertAdjacentHTML("beforeend", ` <span class="r">· ${esc(p.text)}</span>`);
+          }
+          return;
+        }
+        const ref = p.kind === "search" || p.kind === "fetch" ? esc(p.text) : "";
+        log.insertAdjacentHTML("beforeend", `<li data-ref="${ref}"><span class="k">${LABEL[p.kind] ?? ""}</span><span class="v">${esc(p.text)}</span></li>`);
+        log.scrollTop = log.scrollHeight;
+      });
+      es.addEventListener("done", (ev) => {
+        es.close();
+        const { slug } = JSON.parse(ev.data);
+        status.textContent = `Finished in ${Math.round((Date.now() - started) / 1000)} seconds. Opening the guide…`;
+        location.href = `/guide/${slug}`;
+      });
+      es.addEventListener("error", (ev) => {
+        es.close();
+        go.disabled = false;
+        let msg = "The connection dropped before the guide was finished. Try again.";
+        try { msg = JSON.parse(ev.data).message; } catch {}
+        status.innerHTML = `<span class="err">${esc(msg)}</span>`;
+      });
+    });
+  </script>
+</body>
+</html>

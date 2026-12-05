@@ -1,0 +1,795 @@
+{
+  "app": {
+    "name": "Zoom",
+    "website": "https://zoom.us",
+    "category": "video conferencing",
+    "composio_toolkit": "zoom",
+    "composio_managed_oauth": "yes",
+    "oauth_supported": true
+  },
+  "use_case": "An AI agent that schedules meetings, manages webinars, accesses cloud recordings, and reads user/meeting data on behalf of users who connect their Zoom accounts via OAuth.",
+  "verdict": {
+    "difficulty": 4,
+    "difficulty_label": "Gated review",
+    "difficulty_reason": "Production access for external users requires a full Marketplace review (security testing, scope justification, test plan, demo video, legal docs on owned domains). Review has no fixed SLA; officials state 'within 5 business days' for initial response but community reports 'a few days to several weeks'. Private/internal distribution avoids review but limits users to your own Zoom account.",
+    "time_to_first_connection": "~30 minutes (create app, add redirect URI, scopes, test in development)",
+    "time_to_production": "No official timeline. Zoom states 'within 5 business days' for submission response, but total review can span 'a few days to several weeks' depending on submission quality.",
+    "hands_on_effort": "High. Requires writing scope justifications, a detailed test plan with test credentials, a demo video (Loom), privacy policy & terms on owned domains, security artifacts (SAST/DAST scans, SSDLC, plus 3 of 5 security policies), and branding compliance.",
+    "biggest_blocker": "Marketplace review gate for any app used by external Zoom users. Security documentation and test plan preparation are the main time sinks.",
+    "advice": "Start with a Private or Internal app for development and internal users—no review needed. Only submit for Published (Unlisted or Listed) when you have security docs, a recorded demo, and test credentials ready. Request only the minimal scopes your agent actually uses.",
+    "confidence": "low"
+  },
+  "alternatives": [
+    {
+      "path": "Private app (internal only)",
+      "difficulty": 1,
+      "note": "No review; works for users in your Zoom account only. Distribute via authorization URL. Best for internal agents."
+    },
+    {
+      "path": "Published (Internal audience)",
+      "difficulty": 1,
+      "note": "Listed in your account's internal Marketplace. No public review. Users in your account can discover and install."
+    },
+    {
+      "path": "Beta app",
+      "difficulty": 3,
+      "note": "Allows limited external testers. Requires approval to share authorization URL (3–4 business days) and security docs (SAST/DAST, SSDLC, privacy policy, 3 of 5 policies). URL expires in 4 weeks (max 2 extensions)."
+    },
+    {
+      "path": "Composio-managed OAuth",
+      "difficulty": 1,
+      "note": "Use Composio's pre-registered Zoom app. No developer setup. Users see 'Composio' on consent screen. Good for prototypes."
+    }
+  ],
+  "need_own_app": {
+    "summary": "Required if your agent serves users outside your Zoom account, or if you need your own branding on the OAuth consent screen.",
+    "reasons": [
+      "Consent screen shows your app name, not 'Composio'.",
+      "Published (Unlisted/Listed) apps must be registered under your developer account to pass review.",
+      "Private/Internal apps can use your own credentials for internal distribution without review.",
+      "Control over scopes, rate limits, and app lifecycle."
+    ]
+  },
+  "stages": [
+    {
+      "id": "dev",
+      "name": "Development (local testing)",
+      "unlocks": "OAuth flow works for users in your Zoom account; all scopes available in dev environment.",
+      "restrictions": [
+        "Only users in your Zoom account can authorize.",
+        "Development credentials (different from production).",
+        "Cannot be shared externally."
+      ],
+      "time": "~30 minutes"
+    },
+    {
+      "id": "private",
+      "name": "Private / Internal distribution",
+      "unlocks": "Any user in your Zoom account can add the app via authorization URL or internal Marketplace listing.",
+      "restrictions": [
+        "No external users.",
+        "No Marketplace review required."
+      ],
+      "time": "~1 hour (generate auth URL, share)"
+    },
+    {
+      "id": "beta",
+      "name": "Beta (limited external testers)",
+      "unlocks": "Up to 100 external users (user-level) or 10 (account-level) can authorize via approved authorization URL.",
+      "restrictions": [
+        "Requires Zoom approval to share URL (3–4 business days).",
+        "Security docs required (SAST/DAST, SSDLC, privacy policy, 3 of 5 policies).",
+        "URL expires in 4 weeks (max 2 extensions).",
+        "No public discoverability."
+      ],
+      "time": "1–2 weeks (prepare docs, wait for URL approval)"
+    },
+    {
+      "id": "published",
+      "name": "Published (Unlisted or Listed) — production",
+      "unlocks": "Any Zoom user can install (Unlisted via direct link; Listed via Marketplace search). Full production credentials.",
+      "restrictions": [
+        "Full Marketplace review required (functionality, usability, compliance, security).",
+        "Test plan + demo video + test credentials mandatory.",
+        "Legal docs (privacy policy, terms, support) must be on owned domains.",
+        "Scope justifications for every requested scope.",
+        "Branding compliance."
+      ],
+      "time": "No official timeline. Initial response within 5 business days; total review 'a few days to several weeks'."
+    },
+    {
+      "id": "ongoing",
+      "name": "Ongoing compliance",
+      "unlocks": "App stays live on Marketplace.",
+      "restrictions": [
+        "Zoom monitors published apps; security issues can trigger removal.",
+        "API modifications require conformance within 30 days.",
+        "Re-verification not on a fixed schedule but ongoing monitoring applies."
+      ],
+      "time": "Continuous"
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Zoom account with developer permissions (owner, admin, or 'Zoom for developers' role)",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Prerequisites section lists account owner, admin, or Zoom for developers role"
+        }
+      ]
+    },
+    {
+      "item": "Create a General app in Zoom App Marketplace",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Step 1: Create a general app"
+        }
+      ]
+    },
+    {
+      "item": "Choose app management type (admin-managed or user-managed)",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Step 2: Select how the app is managed"
+        }
+      ]
+    },
+    {
+      "item": "Add OAuth redirect URI: https://backend.composio.dev/api/v1/auth-apps/add",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/zoom",
+          "date": "2026-12-05",
+          "note": "Composio Zoom toolkit docs: 'add https://backend.composio.dev/api/v1/auth-apps/add as the redirect URL'"
+        }
+      ]
+    },
+    {
+      "item": "Add required OAuth scopes with descriptions (justification per scope)",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Step 4: Select scopes, provide Scope Description explaining necessity"
+        }
+      ]
+    },
+    {
+      "item": "Create Composio auth config with your own credentials (Client ID, Client Secret)",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/zoom",
+          "date": "2026-12-05",
+          "note": "Create the auth config in Composio: paste Client ID and Client Secret, choose 'Use your own developer authentication'"
+        }
+      ]
+    },
+    {
+      "item": "Test OAuth flow in Development environment (Local Test page)",
+      "stage": "dev",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Step 5: Test and preview your app — Local Test page, Add App Now"
+        }
+      ]
+    },
+    {
+      "item": "For Private/Internal: generate authorization URL and share with users in your account",
+      "stage": "private",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+          "date": "2026-12-05",
+          "note": "Generating an authorization URL: Production tab > Beta Test > Share App section"
+        }
+      ]
+    },
+    {
+      "item": "For Beta: request approval to share authorization URL outside your account",
+      "stage": "beta",
+      "owner": "wait",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+          "date": "2026-12-05",
+          "note": "'Request to Share' — Zoom responds in 3–4 business days"
+        }
+      ]
+    },
+    {
+      "item": "For Beta: provide security documentation (SSDLC, SAST, DAST, privacy policy, 3 of 5 security artifacts)",
+      "stage": "beta",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+          "date": "2026-12-05",
+          "note": "Security requirements for an authorization URL: SSDLC, SAST, DAST, privacy policy, plus any three of five artifacts"
+        }
+      ]
+    },
+    {
+      "item": "For Published: prepare test plan with step-by-step instructions, test credentials (2 accounts), and demo video (Loom)",
+      "stage": "published",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+          "date": "2026-12-05",
+          "note": "Test plan required: login credentials for two accounts, step-by-step instructions, demo video highly recommended"
+        }
+      ]
+    },
+    {
+      "item": "For Published: host privacy policy, terms of use, support URL, documentation on owned domains (not Google Drive/Dropbox)",
+      "stage": "published",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+          "date": "2026-12-05",
+          "note": "Link and Support URLs must be on fully qualified domain names owned by your company"
+        }
+      ]
+    },
+    {
+      "item": "For Published: submit app for Marketplace review (functionality, usability, compliance, security)",
+      "stage": "published",
+      "owner": "wait",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/app-review-process",
+          "date": "2026-12-05",
+          "note": "Public and unlisted apps undergo dedicated review process"
+        }
+      ]
+    },
+    {
+      "item": "Ongoing: monitor for Zoom API modifications (30-day conformance period)",
+      "stage": "ongoing",
+      "owner": "human",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://explore.zoom.us/docs/en-us/legal/zoom_api_license_and_tou.html",
+          "date": "2026-12-05",
+          "note": "Section 4.2.1: 30-day conformance period for API modifications"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Enable developer permissions in Zoom account",
+      "time": "5 min",
+      "instruction": "Log into Zoom web portal as admin → User Management → Roles → Edit role → Role Settings → Advanced features → check View and Edit for 'Zoom for developers'.",
+      "done_when": "Developer link appears in lower-left of Zoom App Marketplace.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Prerequisites: Zoom for developers role"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Create General app in Zoom App Marketplace",
+      "time": "5 min",
+      "instruction": "Go to marketplace.zoom.us → Developer → Created apps → Develop → Build an app → select General app → Create.",
+      "done_when": "App appears in Created apps with Basic Info tab open.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Step 1: Create a general app"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Set app name and management type",
+      "time": "5 min",
+      "instruction": "Basic Info tab → edit app name → Select how the app is managed: choose Admin-managed (org-wide) or User-managed (per-user).",
+      "done_when": "Management type selected and saved.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Step 2: Select how the app is managed"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Copy Development credentials (Client ID, Client Secret)",
+      "time": "2 min",
+      "instruction": "Basic Info tab → App Credentials section → copy Development Client ID and Client Secret.",
+      "done_when": "Credentials copied; note they differ from Production credentials.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "App Credentials: development vs production"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Add Composio redirect URI",
+      "time": "2 min",
+      "instruction": "Basic Info tab → OAuth Information → OAuth redirect URL: paste https://backend.composio.dev/api/v1/auth-apps/add. Add same URL to OAuth allow list.",
+      "done_when": "Redirect URL saved and appears in allow list.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/zoom",
+          "date": "2026-12-05",
+          "note": "Add https://backend.composio.dev/api/v1/auth-apps/add as redirect URL"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Add required OAuth scopes with descriptions",
+      "time": "10–20 min",
+      "instruction": "Scopes tab → Add Scopes → select Zoom product (Meetings, Webinars, Recordings, Users, etc.) → check scopes your agent needs → Done → fill Scope Description for each scope explaining why your agent needs it.",
+      "done_when": "All needed scopes listed with non-empty descriptions.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Step 4: Add scopes, provide Scope Description"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Create Composio auth config with your credentials",
+      "time": "5 min",
+      "instruction": "At dashboard.composio.dev, make sure you are in Platform, not \"For You\" (use Switch at the top left), and open your project. Then Auth Configs → Create Auth Config → select Zoom → OAuth2 → \"Your Own Credentials\" → paste Client ID and Client Secret → Create → Connect Account → Allow on Zoom consent screen.",
+      "done_when": "Account shows as Active in Composio.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://docs.composio.dev/toolkits/zoom",
+          "date": "2026-12-05",
+          "note": "Create the auth config in Composio"
+        }
+      ]
+    },
+    {
+      "stage": "dev",
+      "owner": "human",
+      "title": "Test OAuth flow in Development (Local Test)",
+      "time": "5 min",
+      "instruction": "Zoom App Marketplace → your app → Local Test page → Add App Now → Allow → verify token exchange works in Composio.",
+      "done_when": "User in your Zoom account can authorize and Composio shows active connection.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/integrations/create",
+          "date": "2026-12-05",
+          "note": "Step 5: Local Test page, Add App Now"
+        }
+      ]
+    },
+    {
+      "stage": "private",
+      "owner": "human",
+      "title": "Distribute to internal users (Private or Internal audience)",
+      "time": "10 min",
+      "instruction": "For Private: Production tab → Beta Test → Share App → generate authorization URL → share with users in your Zoom account. For Internal audience: set Audience to 'Users within my Zoom account' in Publish settings.",
+      "done_when": "Internal users can click the URL or find the app in internal Marketplace and authorize.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+          "date": "2026-12-05",
+          "note": "Generating an authorization URL for private apps"
+        }
+      ]
+    },
+    {
+      "stage": "beta",
+      "owner": "human",
+      "title": "Prepare security documentation for Beta URL approval",
+      "time": "1–3 days",
+      "instruction": "Gather: SSDLC documentation, SAST scan results (screenshots/scanner output), DAST scan results, Privacy Policy, plus any 3 of: penetration test summary, security policy, incident response policy, vulnerability management procedures, infrastructure/dependency management policy.",
+      "done_when": "All required security artifacts collected.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+          "date": "2026-12-05",
+          "note": "Security requirements for authorization URL"
+        }
+      ]
+    },
+    {
+      "stage": "beta",
+      "owner": "wait",
+      "title": "Request approval to share Beta authorization URL externally",
+      "time": "3–4 business days",
+      "instruction": "Production tab → Beta Test → Share App → Request to Share → wait for Zoom review team email.",
+      "done_when": "Approved label appears next to authorization URL.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+          "date": "2026-12-05",
+          "note": "Request to Share: responds in 3–4 business days"
+        }
+      ]
+    },
+    {
+      "stage": "beta",
+      "owner": "human",
+      "title": "Share Beta authorization URL with external testers",
+      "time": "Ongoing (4-week windows)",
+      "instruction": "Copy approved authorization URL → send to external testers (max 100 user-level / 10 account-level adds per 4-week period). Renew via Request Extension up to 2 times.",
+      "done_when": "External testers can authorize and use the app.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+          "date": "2026-12-05",
+          "note": "Authorization URL expiry: 4 weeks, max 2 extensions"
+        }
+      ]
+    },
+    {
+      "stage": "published",
+      "owner": "human",
+      "title": "Prepare test plan, demo video, and test credentials",
+      "time": "1–3 days",
+      "instruction": "Write step-by-step test plan covering all scopes. Create 2 test accounts with realistic data. Record Loom demo walking through the plan. Host test plan (Google Drive/Confluence) and video link.",
+      "done_when": "Test plan link and video ready for Release Notes field.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+          "date": "2026-12-05",
+          "note": "Test plan required: credentials, step-by-step, demo video recommended"
+        }
+      ]
+    },
+    {
+      "stage": "published",
+      "owner": "human",
+      "title": "Host legal/support docs on owned domains",
+      "time": "1 day",
+      "instruction": "Publish Privacy Policy, Terms of Use, Support page, User Documentation on your company domain (not Google Drive/Dropbox). Ensure Support page includes hours, first-response SLA, contact channels.",
+      "done_when": "All URLs resolve on your owned FQDN.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+          "date": "2026-12-05",
+          "note": "Link and Support URLs must be on fully qualified domain names owned by your company"
+        }
+      ]
+    },
+    {
+      "stage": "published",
+      "owner": "human",
+      "title": "Complete App Listing metadata (images, descriptions, categories)",
+      "time": "1–2 hours",
+      "instruction": "Production tab → App Listing → add 2–3 images (1200x780), short description (≤150 chars), long description (features + value prop), categories. Required even for Unlisted apps.",
+      "done_when": "All listing fields filled; Preview Your App Listing Page looks correct.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+          "date": "2026-12-05",
+          "note": "App gallery images, short/long descriptions required even for unlisted apps"
+        }
+      ]
+    },
+    {
+      "stage": "published",
+      "owner": "wait",
+      "title": "Submit for Marketplace review",
+      "time": "No official timeline (initial response within 5 business days)",
+      "instruction": "Production tab → App Submission → fill Release Notes with test plan link → Submit for Review.",
+      "done_when": "App status changes to 'In Review' then 'Approved' or 'Rejected'.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://developers.zoom.us/blog/how-long-does-app-review-take",
+          "date": "2026-12-05",
+          "note": "App review submission response time within 5 business days"
+        }
+      ]
+    },
+    {
+      "stage": "ongoing",
+      "owner": "human",
+      "title": "Monitor for API changes and security issues",
+      "time": "Continuous",
+      "instruction": "Watch Zoom developer changelog. When API modifications announced, update app within 30 days. Respond promptly to any Zoom security review findings.",
+      "done_when": "App remains compliant and functional.",
+      "evidence": [
+        {
+          "label": "documented",
+          "url": "https://explore.zoom.us/docs/en-us/legal/zoom_api_license_and_tou.html",
+          "date": "2026-12-05",
+          "note": "Section 4.2.1: 30-day conformance period for API modifications"
+        }
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "meeting:read:meeting",
+      "purpose": "Read meeting details (topic, time, host) for scheduling/display",
+      "review_risk": "low",
+      "note": "Standard read scope; justify why agent needs to list/read meetings"
+    },
+    {
+      "scope": "meeting:write:meeting",
+      "purpose": "Create, update, delete meetings on behalf of user",
+      "review_risk": "medium",
+      "note": "Write access; must show agent creates meetings only when user requests"
+    },
+    {
+      "scope": "meeting:read:list_meetings",
+      "purpose": "List user's meetings",
+      "review_risk": "low",
+      "note": "Often paired with meeting:read:meeting"
+    },
+    {
+      "scope": "webinar:read:list_webinars",
+      "purpose": "List webinars for user",
+      "review_risk": "low",
+      "note": "Read-only webinar listing"
+    },
+    {
+      "scope": "webinar:write:webinar",
+      "purpose": "Create/manage webinars",
+      "review_risk": "medium",
+      "note": "Requires host to have Webinar add-on license"
+    },
+    {
+      "scope": "cloud_recording:read:list_recording_files",
+      "purpose": "List cloud recording files for meetings",
+      "review_risk": "high",
+      "note": "Access to recordings is sensitive; must justify need and show secure handling"
+    },
+    {
+      "scope": "cloud_recording:read:recording",
+      "purpose": "Access recording content (download/stream)",
+      "review_risk": "very high",
+      "note": "Highest sensitivity; Zoom scrutinizes heavily. Only request if agent truly processes recordings."
+    },
+    {
+      "scope": "user:read:user",
+      "purpose": "Read user profile (name, email, settings)",
+      "review_risk": "low",
+      "note": "Basic user info; low risk"
+    },
+    {
+      "scope": "user:read:user:admin",
+      "purpose": "Read all users in account (admin-managed apps)",
+      "review_risk": "high",
+      "note": "Admin-level scope; only for admin-managed apps with clear org-wide use case"
+    },
+    {
+      "scope": "contact:read:contact",
+      "purpose": "Read user contacts",
+      "review_risk": "medium",
+      "note": "Contact data is PII; justify need"
+    },
+    {
+      "scope": "whiteboard:read:whiteboard",
+      "purpose": "Read whiteboard content",
+      "review_risk": "medium",
+      "note": "Newer scope; justify if agent uses whiteboard data"
+    }
+  ],
+  "blockers": [
+    {
+      "symptom": "App rejected: 'Unused scopes'",
+      "cause": "Requested scopes not justified or not used in test plan.",
+      "fix": "Remove unused scopes; add detailed Scope Description for each remaining scope showing exact API calls and user-facing feature.",
+      "owner": "human"
+    },
+    {
+      "symptom": "App rejected: 'Test plan insufficient'",
+      "cause": "Missing test credentials, no step-by-step instructions, or no demo video.",
+      "fix": "Provide 2 test accounts with data, written test plan covering all scopes, and Loom video link in Release Notes.",
+      "owner": "human"
+    },
+    {
+      "symptom": "App rejected: 'Link/Support URLs not on owned domain'",
+      "cause": "Privacy policy, terms, or support docs hosted on Google Drive, Dropbox, or third-party without custom subdomain.",
+      "fix": "Move all legal/support docs to your company's owned domain (e.g., yourcompany.com/privacy).",
+      "owner": "human"
+    },
+    {
+      "symptom": "App rejected: 'Security documentation missing'",
+      "cause": "Beta URL approval or published review requires SAST/DAST scans, SSDLC, privacy policy, plus 3 of 5 security artifacts.",
+      "fix": "Run SAST/DAST scans (keep screenshots/raw output), document SSDLC, write/review 3 security policies.",
+      "owner": "human"
+    },
+    {
+      "symptom": "Beta authorization URL expired / cannot add more users",
+      "cause": "4-week sharing period ended; max 2 extensions used.",
+      "fix": "Submit for Published review or request new Beta URL (requires re-approval).",
+      "owner": "human"
+    },
+    {
+      "symptom": "Rate limit errors (429) in production",
+      "cause": "Account-level rate limits based on user's Zoom plan (Free/Pro/Business/Enterprise).",
+      "fix": "Implement exponential backoff; cache data; request higher limits for Business/Enterprise accounts.",
+      "owner": "human"
+    },
+    {
+      "symptom": "OAuth consent shows 'Composio' not your app name",
+      "cause": "Using Composio-managed OAuth instead of your own credentials.",
+      "fix": "Create your own Zoom OAuth app and configure Composio auth config with 'Use your own developer authentication'.",
+      "owner": "human"
+    }
+  ],
+  "rejection_reasons": [
+    "Unused or over-scoped OAuth permissions",
+    "Insufficient test plan (missing credentials, steps, or demo video)",
+    "Legal/support URLs not hosted on owned domain",
+    "Missing or incomplete security documentation (SAST/DAST, SSDLC, policies)",
+    "Branding violations (misuse of Zoom logo, confusing app name)",
+    "App functionality does not match description",
+    "Poor usability (friction, unexpected behavior)",
+    "Non-compliance with data handling / privacy requirements",
+    "Competing with Zoom native features",
+    "Deauthorization flow not implemented"
+  ],
+  "agent_builder_notes": [
+    "Section 2.8 of Zoom API License prohibits using Customer Content (meeting audio, video, chat, recordings) to train, develop, evaluate, test, improve, or modify AI models without Zoom's express written permission. Your agent must not send Zoom data to LLM training pipelines.",
+    "Zoom's terms allow using 'service generated data' for ML/AI only with customer consent. If your agent processes meeting content for summarization/action items, ensure you have user consent and do not use it for model training.",
+    "Meeting creation limited to 100 requests/day per host. Cloud recording scopes require paid accounts. Some webinar scopes require Webinar add-on license.",
+    "User-managed apps: each user authorizes individually; admin-managed apps: admin installs for org. Choose based on whether your agent acts on behalf of individual users or the whole organization.",
+    "Zoom monitors published apps for ongoing compliance. Security issues can trigger immediate removal. Keep security docs current."
+  ],
+  "composio": {
+    "redirect_uri": "https://backend.composio.dev/api/v1/auth-apps/add",
+    "notes": "Composio provides a managed Zoom OAuth app (Composio-managed OAuth available: Yes). Use it for prototypes or if you don't need custom branding. For production with your own brand, create a General app in Zoom Marketplace, add this redirect URI, then create a Composio auth config with 'Use your own developer authentication' and paste your Client ID/Secret. Scopes in Composio auth config must match scopes added in Zoom app."
+  },
+  "sources": [
+    {
+      "title": "Create an OAuth app - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/integrations/create",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "App Review Process - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/distribute/app-review-process",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Before you start - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/build-flow/before-you-build",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Sharing Private and Beta Apps - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Common reasons for app submission rejection - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "How long does the App Review Process take? - Zoom Developer Blog",
+      "url": "https://developers.zoom.us/blog/how-long-does-app-review-take",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Zoom API License and Terms of Use",
+      "url": "https://explore.zoom.us/docs/en-us/legal/zoom_api_license_and_tou.html",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Zoom Toolkit - Composio Docs",
+      "url": "https://docs.composio.dev/toolkits/zoom",
+      "read": "2026-12-05"
+    },
+    {
+      "title": "Rate limits - Zoom API Docs",
+      "url": "https://developers.zoom.us/docs/api/rest/rate-limits",
+      "read": "2026-12-05"
+    }
+  ],
+  "tested": [
+    {
+      "action": "Opened the OAuth sign-in endpoint zoom.us/oauth/authorize with a made-up app ID",
+      "result": "HTTP 200; the provider rejected it: \"Invalid client_id: composio-probe-not-a-real-client\"",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the developer console page marketplace.zoom.us/user/build",
+      "result": "HTTP 200; the page loads (marketplace.zoom.us/user/build)",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Read Composio's toolkit page docs.composio.dev/toolkits/zoom",
+      "result": "Auth schemes: OAUTH2; Composio-managed: OAUTH2; it lists the redirect URI https://backend.composio.dev/api/v1/auth-apps/add.",
+      "date": "2026-12-05"
+    },
+    {
+      "action": "Opened the 9 cited sources",
+      "result": "8 of 9 load; 1 broken (developers.zoom.us/docs/api/rest/rate-limits HTTP 404)",
+      "date": "2026-12-05"
+    }
+  ],
+  "unverified": [
+    {
+      "claim": "Total review time for published apps often exceeds 5 business days despite initial response SLA",
+      "how_to_confirm": "Monitor devforum.zoom.us for recent developer reports on review duration"
+    },
+    {
+      "claim": "Private apps limited to 100 user-level / 10 account-level adds per 4-week period",
+      "how_to_confirm": "Check Zoom App Marketplace Authorization URL FAQ"
+    },
+    {
+      "claim": "Some meeting/webinar scopes require paid Zoom licenses (Pro, Business, Webinar add-on)",
+      "how_to_confirm": "Test with free vs paid accounts; check scope-specific docs"
+    },
+    {
+      "claim": "Source developers.zoom.us/docs/api/rest/rate-limits returned HTTP 404 on 2026-12-05",
+      "how_to_confirm": "Find the page's current address and re-check the claims that cite it",
+      "from_probe": true
+    }
+  ],
+  "last_verified": "2026-12-05",
+  "verified_by": "live agent research with nvidia/nemotron-3-ultra-550b-a55b:free (docs only, no setup actions)"
+}
