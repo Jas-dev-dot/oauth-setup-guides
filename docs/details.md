@@ -12,7 +12,7 @@ Optional settings:
 - `GUIDE_MODEL` / `GUIDE_EFFORT` for the Anthropic provider (defaults `claude-opus-5-5` / `medium`)
 - `PORT` (default `3000`)
 
-**OpenRouter free-tier limits:** 20 requests per minute, and 50 requests per day until the account has bought at least $10 of credits. Each research turn is one request. A guide for an app with verified links takes about 1–5 requests (Notion 1, Linear 2, Airtable 5); any other app takes about 5–15. The progress log shows the number used.
+**OpenRouter free-tier limits:** 20 requests per minute, and 50 requests per day until the account has bought at least $10 of credits. Each research turn is one request. A guide for an app with verified links takes about 1–5 requests (Linear took 2); any other app takes about 5–15. The progress log shows the number used.
 
 ## Keeping the verified links current
 
@@ -25,7 +25,7 @@ To check every link yourself (this uses Tavily credits for pages that need extra
 
 ```bash
 npm run check-links           # all apps
-npm run check-links -- zoom   # one or more apps
+npm run check-links -- figma  # one or more apps
 ```
 
 It reports each page as readable, **moved** (it redirects; still works, but update the address) or **failed** (gone, blocked or empty; fix it). It exits with code 1 if any page failed, so it can run on a schedule.
@@ -55,7 +55,7 @@ Providers change their rules, so every guide keeps a fingerprint of each page it
 - **What readers see:** a guide with an affecting change shows a warning above its title, naming the page, what changed and which claims it affects, with a **Research again** button. The library marks it "May be out of date". Guides checked more than 90 days ago get the same warning.
 - **Daily refresh** (`/api/cron/refresh`, 07:00 UTC, an hour after the check): re-researches one queued agent-written guide a day, then takes a fresh fingerprint. Hand-researched guides are never replaced automatically; their warning offers **Research again**, which replaces them with an agent-researched version.
 - Both jobs are safe to call by hand: the source check runs at most once every 20 hours, and the refresh does nothing when the queue is empty. Set `CRON_SECRET` in Vercel to make them callable only by Vercel's scheduler.
-- Command line: `npm run freshness` (check), `npm run freshness -- zoom` (one guide), `npm run freshness -- --baseline zoom` (accept today's pages as the new baseline).
+- Command line: `npm run freshness` (check), `npm run freshness -- figma` (one guide), `npm run freshness -- --baseline figma` (accept today's pages as the new baseline).
 
 ## Code map
 

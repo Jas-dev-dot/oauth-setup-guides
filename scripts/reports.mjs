@@ -1,7 +1,7 @@
 // Review developers' problem reports.
 //   npm run reports                      list open reports for every guide
-//   npm run reports -- zoom              one guide (all statuses)
-//   npm run reports -- zoom <id> fixed "Updated step 3"   close a report (fixed | rejected)
+//   npm run reports -- figma             one guide (all statuses)
+//   npm run reports -- figma <id> fixed "Updated step 3"   close a report (fixed | rejected)
 // Screenshots are saved to data/reports-download/ so you can open them.
 // Uses Vercel Blob when BLOB_READ_WRITE_TOKEN is set, else data/reports/.
 import fs from "node:fs";

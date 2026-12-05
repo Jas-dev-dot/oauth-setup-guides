@@ -1,7 +1,7 @@
 // Check every verified doc link in data/sources.json: does it still load, with real
 // text, at the same address? Reads each page fresh (and refreshes the cache).
 //   npm run check-links            all apps
-//   npm run check-links -- zoom    one or more apps
+//   npm run check-links -- figma   one or more apps
 // Exits with code 1 if any page failed, so it can run on a schedule or in CI.
 
 import { SOURCES, preload } from "../sources.mjs";

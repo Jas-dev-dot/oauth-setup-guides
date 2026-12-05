@@ -93,20 +93,29 @@ export async function listJson(prefix) {
   return out.filter(([, v]) => v);
 }
 
+// The library was trimmed to five apps on 2026-12-05. Older agent-written guides
+// for these apps are ignored (they may still sit in Blob); researching one of
+// them again produces a new guide, which is shown as usual.
+const RETIRED = new Set(["airtable", "box", "hubspot", "notion", "zoom"]);
+const RETIRED_AT = "2026-12-05T18:00:00Z";
+const retired = (slug, g) => RETIRED.has(slug) && !((g.researched_at ?? "") > RETIRED_AT);
+
 // Generated guides live under guides/ in Blob and data/generated/ on disk.
 export async function readGenerated(slug) {
-  if (useBlob()) {
-    const hit = await readJson(`guides/${slug}`);
-    if (hit) return hit;
+  let g = null;
+  if (useBlob()) g = await readJson(`guides/${slug}`);
+  if (!g) {
+    try {
+      g = JSON.parse(await fs.readFile(path.join(DIR, `${slug}.json`), "utf8"));
+    } catch {
+      return null;
+    }
   }
-  try {
-    return JSON.parse(await fs.readFile(path.join(DIR, `${slug}.json`), "utf8"));
-  } catch {
-    return null;
-  }
+  return retired(slug, g) ? null : g;
 }
 
 export async function saveGenerated(slug, guide) {
+  guide = { ...guide, researched_at: new Date().toISOString() };
   if (!useBlob()) {
     await fs.mkdir(DIR, { recursive: true });
     return fs.writeFile(path.join(DIR, `${slug}.json`), JSON.stringify(guide, null, 2));

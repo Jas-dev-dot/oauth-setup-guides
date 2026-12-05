@@ -1,7 +1,7 @@
 // Run the source-change check from the command line.
 //   npm run freshness            check every guide (records a baseline the first time)
-//   npm run freshness -- zoom    one or more guides
-//   npm run freshness -- --baseline zoom   reset a guide's baseline to today's pages
+//   npm run freshness -- figma   one or more guides
+//   npm run freshness -- --baseline figma   reset a guide's baseline to today's pages
 // Uses local files in data/freshness/, or Vercel Blob when BLOB_READ_WRITE_TOKEN is set.
 import fs from "node:fs";
 import path from "node:path";

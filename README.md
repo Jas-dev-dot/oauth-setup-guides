@@ -4,13 +4,14 @@
 
 A developer building an AI agent types an app's name and gets a guide to creating their own OAuth app with that provider and getting it approved: how hard it is, how long it takes (including waiting for review), what blocks approval, and which steps an agent can do versus which they must do themselves. If there's no guide yet, an agent researches the app live and writes one with its own shareable link.
 
-**Demo apps, chosen to show different setup paths:**
+**The library: five apps, one for each difficulty level.**
 
 | App | Difficulty | Why it's in the demo |
 |---|---|---|
-| Linear, Notion | 1 of 5 | Self-serve: no review at all |
+| Linear | 1 of 5 | Self-serve: no review at all. Written by the research agent |
 | GitHub | 2 of 5 | No review, but each customer's org owner must approve the app. Set up for real end to end (see below) |
-| HubSpot, Slack, Zoom | 4 of 5 | Marketplace review before outside users can connect (Slack also needs 10 active workspaces before you can apply) |
+| Figma | 3 of 5 | Private apps are self-serve; a public app needs Figma's review, which has no published timeline. Written by the research agent |
+| Slack | 4 of 5 | Marketplace review, which you can only apply for once 10 workspaces are actively using your app |
 | Gmail | 5 of 5 | Restricted scopes need Google's verification plus a yearly third-party security assessment |
 
 Any app without a guide is researched live in one to five minutes. Try Asana: it isn't in the library yet, and its official pages are pre-listed, so it's quick.
@@ -35,8 +36,8 @@ Any app without a guide is researched live in one to five minutes. Try Asana: it
   - The option is called "Your Own Credentials" in the dashboard. The Composio steps in every guide were rewritten to match.
 - **Automatic checks on every guide, without an account:**
   - Google answers a made-up app ID with "invalid_client: The OAuth client was not found", which confirms the endpoint.
-  - Airtable refuses server requests (HTTP 403), so it is recorded as "could not be judged" rather than passed.
-  - Zoom's cited rate-limits page returned 404, so the Zoom guide was flagged as possibly out of date and queued for re-research.
+  - Airtable refused server requests (HTTP 403), so it was recorded as "could not be judged" rather than passed.
+  - Zoom's cited rate-limits page returned 404, so the Zoom guide was flagged as possibly out of date and queued for re-research. (Airtable and Zoom were later cut when the library was trimmed to five apps.)
 - **Change detection:** we changed a guide to claim a 5-day review and ran the check. It flagged the claim and quoted it. Early false alarms on Google's help pages were fixed by ignoring IDs, dates and formatting.
 - **Could not verify:** any provider review or approval (none was submitted). Review times are the providers' official ceilings, not observed averages. Each guide lists its own open questions under "Not yet confirmed".
 
@@ -67,4 +68,4 @@ Deploy: `npx vercel deploy --prod`. `vercel.json` sets up the function and the t
 - **Testing stops where an account is needed.** Only GitHub was set up for real. Review and approval steps everywhere are backed by documentation.
 - **Without a search key**, research for lesser-known apps depends on finding docs URLs, so it is weaker.
 - **Open endpoints:** anyone can trigger research or send a report. Rate limits are per server instance, and screenshots are never shown publicly.
-- **4 hand-researched guides, 3 agent-written ones in the repo** (more are generated live), not the 100 the full product would need.
+- **Five guides in the library** (three hand-researched, two written by the agent; any other app is researched live), not the 100 the full product would need.
